@@ -142,20 +142,17 @@ fun CraftComponentsCatalog(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            TableclothPage { clothState ->
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    categories.forEach { category ->
-                        CategoryChip(
-                            category = category,
-                            isSelected = selectedCategory == category,
-                            onClick = { selectedCategory = category },
-                            hazeState = clothState
-                        )
-                    }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                categories.forEach { category ->
+                    CategoryChip(
+                        category = category,
+                        isSelected = selectedCategory == category,
+                        onClick = { selectedCategory = category }
+                    )
                 }
             }
 

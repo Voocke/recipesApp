@@ -1,9 +1,6 @@
 package com.example.recipes.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -27,14 +24,8 @@ enum class GlassTint(val color: Color, val alpha: Float) {
     /** For dark text and icons over any photo. */
     PAPER(PaperCream, 0.6f),
 
-    /** For dark text over the light page. */
-    CLEAR(PaperCream, 0.25f),
-
     /** For a white icon of the main action. */
-    ACCENT(accentColor, 0.7f),
-
-    /** For white text of a selected option. */
-    SELECTED(accentColor, 0.85f)
+    ACCENT(accentColor, 0.7f)
 }
 
 private fun glassStyle(tint: Color) = HazeStyle(
@@ -54,13 +45,8 @@ private val GlassEdge = Brush.verticalGradient(listOf(Color.White, DottedBorderC
  *
  * @param hazeState State passed to `Modifier.hazeSource` on the content behind the glass.
  * The glass itself must not be inside that content.
- * @param tint Color of the glass. When it changes, the glass is repainted smoothly.
  */
-@Composable
-fun Modifier.glass(hazeState: HazeState, shape: Shape, tint: GlassTint = GlassTint.PAPER): Modifier {
-    val color by animateColorAsState(tint.color.copy(alpha = tint.alpha), label = "glassTint")
-    return this
-        .clip(shape)
-        .hazeEffect(state = hazeState, style = glassStyle(color))
-        .border(1.5.dp, GlassEdge, shape)
-}
+fun Modifier.glass(hazeState: HazeState, shape: Shape, tint: GlassTint = GlassTint.PAPER): Modifier = this
+    .clip(shape)
+    .hazeEffect(state = hazeState, style = glassStyle(tint.color.copy(alpha = tint.alpha)))
+    .border(1.5.dp, GlassEdge, shape)
