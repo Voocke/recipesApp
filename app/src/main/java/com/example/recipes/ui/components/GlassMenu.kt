@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -44,12 +45,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -75,7 +80,10 @@ private val MenuPadding = 8.dp
 private val RowHeight = 48.dp
 
 /** Cuts a long list in the middle of a row, which shows that it can be scrolled. */
-private val MaxMenuHeight = RowHeight * 9.5f + MenuPadding
+private val MaxMenuHeight = RowHeight * 6.5f + MenuPadding
+
+/** Length of the fade at the edge behind which there are more options. */
+private val FadeLength = 32.dp
 
 // Springs without bounce that settle in about 0.3 s and 0.2 s
 private const val OPENING_STIFFNESS = 440f
@@ -220,13 +228,20 @@ fun GlassMenu(
                 .glass(hazeState, MenuShape, tint = GlassTint.MENU)
                 .semantics { paneTitle = title }
         ) {
+            // Opens with the chosen option in sight
+            val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 3).coerceAtLeast(0))
             LazyColumn(
-                state = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 4).coerceAtLeast(0)),
+                state = listState,
                 modifier = Modifier
                     // The glass uncovers the options, they don't shrink with it
                     .wrapContentSize(Alignment.TopStart, unbounded = true)
                     .size(MenuWidth, menuHeight)
-                    .graphicsLayer { alpha = state.optionsAlpha }
+                    .graphicsLayer {
+                        alpha = state.optionsAlpha
+                        // The fade must erase only the options, not the glass under them
+                        compositingStrategy = CompositingStrategy.Offscreen
+                    }
+                    .fadeScrollableEdges(listState)
                     .selectableGroup(),
                 contentPadding = PaddingValues(vertical = MenuPadding)
             ) {
@@ -244,6 +259,28 @@ fun GlassMenu(
                 }
             }
         }
+    }
+}
+
+/** Makes the list transparent towards the edges where it can be scrolled further. */
+private fun Modifier.fadeScrollableEdges(listState: LazyListState): Modifier = drawWithContent {
+    drawContent()
+    val fade = FadeLength.toPx()
+    if (listState.canScrollBackward) {
+        drawRect(
+            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fade),
+            blendMode = BlendMode.DstIn
+        )
+    }
+    if (listState.canScrollForward) {
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color.Black, Color.Transparent),
+                startY = size.height - fade,
+                endY = size.height
+            ),
+            blendMode = BlendMode.DstIn
+        )
     }
 }
 

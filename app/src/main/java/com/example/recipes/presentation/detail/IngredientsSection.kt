@@ -20,9 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.IngredientRow
+import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.ScriptLabel
@@ -83,8 +83,8 @@ fun IngredientsSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(SectionShape)
-                .background(Color.White)
-                .border(1.dp, DottedBorderColor.copy(alpha = 0.6f), SectionShape)
+                .background(BakedMilk)
+                .border(1.dp, DottedBorderColor, SectionShape)
                 .padding(vertical = 4.dp)
         ) {
             ingredients.sortedBy { it.orderIndex }.forEach { ingredient ->
