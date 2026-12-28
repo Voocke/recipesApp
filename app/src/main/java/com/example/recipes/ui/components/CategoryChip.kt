@@ -5,28 +5,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.recipes.ui.theme.BakedMilk
@@ -51,7 +47,6 @@ private val ChipTextStyle = TextStyle(
  * @param isSelected Whether this category is currently selected.
  * @param onClick Callback triggered on click.
  * @param modifier Modifier for positioning and styling.
- * @param width Width of the chip, usually from [rememberChipWidth]. A longer name ends with "…".
  * @param selectedColor Background of the selected chip.
  */
 @Composable
@@ -60,7 +55,6 @@ fun CategoryChip(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = Dp.Unspecified,
     selectedColor: Color = accentColor
 ) {
     val chipShape = CategoryChipShape
@@ -89,7 +83,7 @@ fun CategoryChip(
 
     Box(
         modifier = modifier
-            .width(width)
+            .heightIn(min = 40.dp)
             .shadow(elevation = shadowElevation, shape = chipShape)
             .clip(chipShape)
             .background(color = animatedBg, shape = chipShape)
@@ -110,18 +104,6 @@ fun CategoryChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-/** Width that fits the longest of [categories], so that all chips can be the same. */
-@Composable
-fun rememberChipWidth(categories: List<String>): Dp {
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    return remember(categories, textMeasurer, density) {
-        val textWidth = categories.maxOf { textMeasurer.measure(it, ChipTextStyle).size.width }
-        // One more dp, because rounding must not cut off the longest name
-        with(density) { textWidth.toDp() } + ChipPadding * 2 + 1.dp
     }
 }
 
