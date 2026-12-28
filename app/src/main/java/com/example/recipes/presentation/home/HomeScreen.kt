@@ -90,7 +90,6 @@ import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.GlassState
 import com.example.recipes.ui.components.GlassSwitch
 import com.example.recipes.ui.components.GlassTint
-import com.example.recipes.ui.components.PalettePicker
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.TableclothPage
 import com.example.recipes.ui.components.dashedBorder
@@ -243,30 +242,27 @@ fun HomeScreen(
             ) {
                 // 1. Top App Header
                 item(span = { GridItemSpan(2) }, contentType = "header") {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Книга рецептов",
-                                modifier = Modifier.weight(1f),
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 34.sp,
-                                color = InkDark
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Книга рецептов",
+                            modifier = Modifier.weight(1f),
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 34.sp,
+                            color = InkDark
+                        )
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(
+                                imageVector = Icons.Outlined.Settings,
+                                contentDescription = "Настройки",
+                                tint = InkDark
                             )
-                            IconButton(onClick = onSettingsClick) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Settings,
-                                    contentDescription = "Настройки",
-                                    tint = InkDark
-                                )
-                            }
                         }
-                        PalettePicker()
                     }
                 }
 

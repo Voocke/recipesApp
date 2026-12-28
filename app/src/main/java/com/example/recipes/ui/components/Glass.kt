@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,26 +34,18 @@ import dev.chrisbanes.haze.hazeSource
  * @param frostedAlpha Density of the frosted glass, enough for its text over any photo.
  * @param liquidAlpha Lowest density of the liquid glass, which gets denser by itself where needed.
  */
-enum class GlassTint(val frostedAlpha: Float, val liquidAlpha: Float) {
+enum class GlassTint(val color: Color, val frostedAlpha: Float, val liquidAlpha: Float) {
     /** For dark text and icons over any photo. */
-    PAPER(frostedAlpha = 0.6f, liquidAlpha = 0.35f),
+    PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
     /** For dark text over the light page. */
-    CLEAR(frostedAlpha = 0.25f, liquidAlpha = 0.1f),
+    CLEAR(Color.White, frostedAlpha = 0.25f, liquidAlpha = 0.3f),
 
     /** For a white icon of the main action. */
-    ACCENT(frostedAlpha = 0.7f, liquidAlpha = 0.6f),
+    ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f),
 
     /** For white text of a selected option. */
-    SELECTED(frostedAlpha = 0.85f, liquidAlpha = 0.78f);
-
-    val color: Color
-        @Composable
-        @ReadOnlyComposable
-        get() = when (this) {
-            PAPER, CLEAR -> PaperCream
-            ACCENT, SELECTED -> accentColor
-        }
+    SELECTED(accentColor, frostedAlpha = 0.85f, liquidAlpha = 0.78f)
 }
 
 /** Connects glass with the content behind it. */
@@ -103,7 +94,7 @@ fun Modifier.glass(
         label = "glassTint"
     )
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        liquidGlass(state, shape, color)
+        liquidGlass(state, shape, color).border(1.dp, LiquidEdge, shape)
     } else {
         this
             .clip(shape)
@@ -120,6 +111,9 @@ private fun frostedStyle(tint: Color) = HazeStyle(
     // Without blur the text needs a denser background
     fallbackTint = HazeTint(tint.copy(alpha = 0.92f))
 )
+
+/** Thin outline that separates clear glass from the light page without darkening it. */
+private val LiquidEdge = accentColor.copy(alpha = 0.25f)
 
 /** Light edge at the top that fades down, like light on the rim of glass. */
 private val FrostedEdge = Brush.verticalGradient(listOf(Color.White, DottedBorderColor))

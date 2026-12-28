@@ -12,6 +12,12 @@ val DottedBorderColor = Color(0xFFD4C9BC)
 val InkDark = Color(0xFF2C2523)
 val InkWashed = Color(0xFF7D7571)
 
+/** Buttons, tags, and highlights. White text on it has a contrast of at least 4.5:1. */
+val accentColor = Color(0xFFAD5010)
+
+/** Stripes of the tablecloth. The checks are darker where the stripes cross. */
+val TableclothStripe = Color(0x1FE07B2E)
+
 // Supplementary Craft Colors
 val ScotchTapeIvory = Color(0xBFEFECE1) // #EFECE1 with 0.75 alpha
 val PushPinRed = Color(0xFFC62828)

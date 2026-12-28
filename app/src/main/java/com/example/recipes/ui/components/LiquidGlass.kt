@@ -140,8 +140,7 @@ half4 main(float2 position) {
     float difference = abs(dot(color, LUMA) - dot(tint.rgb, LUMA));
     color = mix(color, tint.rgb, tint.a + (1.0 - tint.a) * 0.5 * difference);
 
-    // Soft shade along the edge and a highlight on the rim, brighter where the light falls
-    color *= 1.0 - 0.14 * slope * slope;
+    // Highlight on the rim, brighter where the light falls
     float light = 0.35 + 0.65 * abs(dot(direction, float2(0.5, 0.866)));
     color = mix(color, float3(1.0), 0.75 * light * (1.0 - smoothstep(0.0, rim, toEdge)));
 

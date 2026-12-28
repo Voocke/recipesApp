@@ -60,7 +60,6 @@ import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.accentColor
 import java.text.SimpleDateFormat
@@ -140,7 +139,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .glassSource(glassState)
-                .tablecloth(LocalPaletteState.current.value)
+                .tablecloth()
                 .padding(paddingValues),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

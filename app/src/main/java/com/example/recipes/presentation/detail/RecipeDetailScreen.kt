@@ -96,7 +96,6 @@ import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.HeadlineLarge
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.TitleMedium
 import com.example.recipes.ui.theme.accentColor
@@ -214,7 +213,7 @@ fun RecipeDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .tablecloth(LocalPaletteState.current.value)
+                    .tablecloth()
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
@@ -250,7 +249,7 @@ fun RecipeDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .tablecloth(LocalPaletteState.current.value)
+                    .tablecloth()
                     // No padding at the top: the photo goes under the transparent status bar
                     .padding(bottom = paddingValues.calculateBottomPadding())
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))

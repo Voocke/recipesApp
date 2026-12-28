@@ -61,7 +61,6 @@ import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.CookingStep
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
-import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
@@ -143,7 +142,7 @@ fun CookingScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .tablecloth(LocalPaletteState.current.value)
+                    .tablecloth()
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
@@ -153,7 +152,7 @@ fun CookingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .tablecloth(LocalPaletteState.current.value)
+                    .tablecloth()
                     .padding(paddingValues)
             ) {
                 StepProgress(current = pagerState.currentPage + 1, total = uiState.steps.size)

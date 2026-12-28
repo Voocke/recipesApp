@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.theme.BakedMilk
-import com.example.recipes.ui.theme.CraftPalette
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
@@ -14,6 +13,7 @@ import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.ScotchTapeIvory
 import com.example.recipes.ui.theme.StickerYellow
 import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,11 +36,9 @@ class DesignSystemTest {
     }
 
     @Test
-    fun whiteTextIsReadableOnEveryAccent() {
-        CraftPalette.entries.forEach { palette ->
-            val contrast = 1.05f / (palette.accent.luminance() + 0.05f)
-            assertTrue("${palette.name}: $contrast", contrast >= 4.5f)
-        }
+    fun whiteTextIsReadableOnAccent() {
+        val contrast = 1.05f / (accentColor.luminance() + 0.05f)
+        assertTrue("Contrast is $contrast", contrast >= 4.5f)
     }
 
     @Test
