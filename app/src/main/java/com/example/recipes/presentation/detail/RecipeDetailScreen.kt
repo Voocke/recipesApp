@@ -1,6 +1,7 @@
 package com.example.recipes.presentation.detail
 
 import android.content.Intent
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,16 +46,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -100,6 +106,12 @@ fun formatServings(count: Int): String {
 }
 
 private val HeaderWavyShape = WavyCutShape(waveCount = 18, waveHeight = 12.dp)
+
+/** Leaves room for the title under a tall photo. */
+private const val MAX_PHOTO_SCREEN_SHARE = 0.7f
+
+/** In dp. Keeps a panorama tall enough for the buttons over it. */
+private const val MIN_PHOTO_HEIGHT = 160f
 
 @Composable
 fun RecipeDetailScreen(
@@ -204,32 +216,49 @@ fun RecipeDetailScreen(
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
             ) {
-                // 1. Header: Full width dish photo with custom WavyCutShape and glass buttons
+                // 1. Header: Whole dish photo with custom WavyCutShape and glass buttons.
+                // It is as large as fits: full width unless that makes it too tall
+                var photoRatio by rememberSaveable(recipe.imgPath) { mutableStateOf<Float?>(null) }
+                val window = LocalConfiguration.current
+                val headerHeight by animateDpAsState(
+                    targetValue = photoRatio?.let { ratio ->
+                        (window.screenWidthDp / ratio)
+                            .coerceAtMost(window.screenHeightDp * MAX_PHOTO_SCREEN_SHARE)
+                            .coerceAtLeast(MIN_PHOTO_HEIGHT)
+                            .dp
+                    } ?: 260.dp,
+                    label = "headerHeight"
+                )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(260.dp)
+                        .height(headerHeight)
                 ) {
                     val photoHazeState = remember { HazeState() }
                     val photoModifier = Modifier
                         .fillMaxSize()
                         .hazeSource(photoHazeState)
                         .clip(HeaderWavyShape)
+                        .background(BakedMilk)
 
                     if (!recipe.imgPath.isNullOrBlank()) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
                                 .data(recipe.imgPath)
-                                .size(width = 800, height = 600)
+                                .size(width = 1200, height = 1600)
                                 .crossfade(true)
                                 .build(),
                             contentDescription = recipe.title,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
+                            onSuccess = { state ->
+                                val photo = state.painter.intrinsicSize
+                                if (photo.isSpecified && photo.height > 0f) photoRatio = photo.width / photo.height
+                            },
                             modifier = photoModifier
                         )
                     } else {
                         Box(
-                            modifier = photoModifier.background(BakedMilk),
+                            modifier = photoModifier,
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {

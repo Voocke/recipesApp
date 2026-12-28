@@ -84,12 +84,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.data.local.entities.Recipe
+import com.example.recipes.presentation.add_recipe.StandardCategories
 import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.GlassSwitch
+import com.example.recipes.ui.components.PaperPattern
+import com.example.recipes.ui.components.PaperPatternPicker
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
+import com.example.recipes.ui.components.paperPattern
+import com.example.recipes.ui.components.rememberChipWidth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -130,8 +135,6 @@ fun formatCookingTime(minutes: Int): String {
     }
 }
 
-private val DefaultCategories = listOf("Завтрак", "Обед", "Ужин", "Супы", "Горячее", "Салаты", "Закуски", "Паста", "Выпечка", "Десерты", "Напитки")
-
 private val GridCardShape = RoundedCornerShape(12.dp)
 private val PhotoCornerShape = RoundedCornerShape(8.dp)
 private val CategoryBadgeShape = RoundedCornerShape(6.dp)
@@ -152,6 +155,8 @@ fun HomeScreen(
     var currentList by rememberSaveable { mutableStateOf(RecipeList.ADDED) }
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
+    val chipWidth = rememberChipWidth(StandardCategories)
+    var backgroundPattern by rememberSaveable { mutableStateOf(PaperPattern.KITCHEN) }
     val hazeState = remember { HazeState() }
     val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
@@ -228,6 +233,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .hazeSource(hazeState)
+                .paperPattern(backgroundPattern)
                 .windowInsetsPadding(
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                 ),
@@ -238,27 +244,33 @@ fun HomeScreen(
         ) {
             // 1. Top App Header
             item(span = { GridItemSpan(2) }, contentType = "header") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Книга рецептов",
-                        modifier = Modifier.weight(1f),
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        color = InkDark
-                    )
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Настройки",
-                            tint = InkDark
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Книга рецептов",
+                            modifier = Modifier.weight(1f),
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 34.sp,
+                            color = InkDark
                         )
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(
+                                imageVector = Icons.Outlined.Settings,
+                                contentDescription = "Настройки",
+                                tint = InkDark
+                            )
+                        }
                     }
+                    PaperPatternPicker(
+                        selected = backgroundPattern,
+                        onSelect = { backgroundPattern = it }
+                    )
                 }
             }
 
@@ -335,7 +347,7 @@ fun HomeScreen(
                             state = currentShowcaseListState,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(205.dp),
+                                .height(215.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
@@ -371,7 +383,7 @@ fun HomeScreen(
                     val dynamicCategories = uiState.recentlyAdded.flatMap { details ->
                         listOf(translateCategoryToRussian(details.recipe.category)) + details.tags.map { translateCategoryToRussian(it.name) }
                     }.filter { it.isNotBlank() }
-                    (DefaultCategories + dynamicCategories).distinctBy { it.lowercase().trim() }
+                    (StandardCategories + dynamicCategories).distinctBy { it.lowercase().trim() }
                 }
 
                 LazyRow(
@@ -379,9 +391,8 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .height(46.dp)
                         .padding(top = 2.dp),
-                    // Chips have 4 dp of their own around them for the selection ring
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(
                         items = categoriesList,
@@ -391,7 +402,8 @@ fun HomeScreen(
                         CategoryChip(
                             category = category,
                             isSelected = uiState.selectedCategory.equals(category, ignoreCase = true),
-                            onClick = { viewModel.onCategorySelected(category) }
+                            onClick = { viewModel.onCategorySelected(category) },
+                            width = chipWidth
                         )
                     }
                 }
@@ -748,20 +760,21 @@ private fun RecipeGridCard(
                 .clickable(onClick = onRecipeClick)
                 .padding(8.dp)
         ) {
-            RecipePhoto(recipe = recipe, shape = PhotoCornerShape) { photoHazeState ->
+            RecipePhoto(recipe = recipe, shape = PhotoCornerShape) {
                 IconButton(
                     onClick = { onToggleFavorite(!recipe.isFavorite) },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp)
-                        .size(32.dp)
-                        .glass(photoHazeState, CircleShape)
+                    modifier = Modifier.align(Alignment.TopEnd)
                 ) {
+                    // Dark or terracotta inside a white outline stays visible on any photo
                     Icon(
-                        imageVector = if (recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = "В избранное",
-                        tint = InkDark,
-                        modifier = Modifier.size(18.dp)
+                        imageVector = Icons.Filled.Bookmark,
+                        contentDescription = if (recipe.isFavorite) "Убрать из избранного" else "Добавить в избранное",
+                        tint = if (recipe.isFavorite) Terracotta else InkDark.copy(alpha = 0.45f)
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.BookmarkBorder,
+                        contentDescription = null,
+                        tint = Color.White
                     )
                 }
             }
@@ -839,20 +852,20 @@ private fun RecipeGridCard(
 /**
  * Dish photo of a card, or a placeholder, with a draft badge.
  *
- * @param overlay Content over the photo. Gets the state for drawing it on glass.
+ * @param overlay Content over the photo.
  */
 @Composable
 private fun RecipePhoto(
     recipe: Recipe,
     shape: Shape,
-    overlay: @Composable BoxScope.(HazeState) -> Unit = {}
+    overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     val photoHazeState = remember { HazeState() }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp)
+            .height(125.dp)
             .clip(shape)
     ) {
         val photoModifier = Modifier
@@ -864,7 +877,7 @@ private fun RecipePhoto(
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(recipe.imgPath)
-                    .size(width = 400, height = 300)
+                    .size(width = 500, height = 400)
                     .crossfade(true)
                     .build(),
                 contentDescription = recipe.title,
@@ -890,7 +903,7 @@ private fun RecipePhoto(
             )
         }
 
-        overlay(photoHazeState)
+        overlay()
     }
 }
 

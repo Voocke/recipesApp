@@ -82,6 +82,7 @@ import com.example.recipes.ui.components.CraftDialog
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
+import com.example.recipes.ui.components.rememberChipWidth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -102,6 +103,7 @@ fun AddRecipeScreen(
     viewModel: AddRecipeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val chipWidth = rememberChipWidth(StandardCategories)
     val focusManager = LocalFocusManager.current
     var showAddCategoryDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirmationDialog by rememberSaveable { mutableStateOf(false) }
@@ -385,13 +387,14 @@ fun AddRecipeScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MealTypeOptions.forEach { meal ->
                         CategoryChip(
                             category = meal,
                             isSelected = uiState.mealType.equals(meal, ignoreCase = true),
-                            onClick = { viewModel.selectMealType(meal) }
+                            onClick = { viewModel.selectMealType(meal) },
+                            width = chipWidth
                         )
                     }
                 }
@@ -430,7 +433,7 @@ fun AddRecipeScreen(
                 }
 
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                 ) {
@@ -444,7 +447,8 @@ fun AddRecipeScreen(
                         CategoryChip(
                             category = cat,
                             isSelected = uiState.category.equals(cat, ignoreCase = true),
-                            onClick = { viewModel.selectCategory(cat) }
+                            onClick = { viewModel.selectCategory(cat) },
+                            width = chipWidth
                         )
                     }
                 }
