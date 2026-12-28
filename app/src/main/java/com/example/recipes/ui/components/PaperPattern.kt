@@ -70,11 +70,10 @@ fun Modifier.paperPattern(pattern: PaperPattern): Modifier {
 
 private fun DrawScope.drawStamp(stamp: Stamp, tileOffset: Offset, colorFilter: ColorFilter) {
     val side = stamp.size.toPx()
+    val left = tileOffset.x + stamp.x.toPx() - side / 2
+    val top = tileOffset.y + stamp.y.toPx() - side / 2
     withTransform({
-        translate(
-            left = tileOffset.x + stamp.x.toPx() - side / 2,
-            top = tileOffset.y + stamp.y.toPx() - side / 2
-        )
+        translate(left, top)
         rotate(stamp.rotation, pivot = Offset(side / 2, side / 2))
     }) {
         with(stamp.painter) {
