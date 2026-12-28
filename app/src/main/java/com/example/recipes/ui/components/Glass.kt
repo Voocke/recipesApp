@@ -46,9 +46,6 @@ enum class GlassTint(
     /** For a list of options over recipes. A large glass looks thicker, so it blurs more. */
     MENU(PaperCream, frostedAlpha = 0.7f, liquidAlpha = 0.5f, liquidBlur = 14.dp),
 
-    /** For a list of options over recipes. */
-    MENU(PaperCream, 0.7f),
-
     /** For a white icon of the main action. */
     ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f)
 }
