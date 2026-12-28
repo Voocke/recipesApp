@@ -311,7 +311,8 @@ class AddRecipeViewModel @Inject constructor(
                     }?.name ?: recipe.category
                 }
 
-                val nonDefaultTags = details.tags.map { it.name.trim() }.filter { tag ->
+                // The category is added too, because an imported recipe may have no tag for it
+                val nonDefaultTags = (details.tags.map { it.name.trim() } + loadedCategory).filter { tag ->
                     tag.isNotBlank() &&
                         knownMealTypes.none { it.equals(tag, ignoreCase = true) } &&
                         DefaultCategoryOptions.none { it.equals(tag, ignoreCase = true) }

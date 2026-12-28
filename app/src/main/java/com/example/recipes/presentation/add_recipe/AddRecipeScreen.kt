@@ -17,12 +17,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DinnerDining
@@ -73,16 +73,18 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.example.recipes.presentation.detail.formatDifficulty
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.CraftDialog
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.ScotchTape
+import com.example.recipes.ui.components.StepperButton
 import com.example.recipes.ui.components.dashedBorder
-import com.example.recipes.ui.components.rememberChipWidth
 import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
@@ -92,6 +94,9 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.StickerYellow
 import com.example.recipes.ui.theme.accentColor
+
+private val DifficultyLevels = listOf("Легко", "Средне", "Сложно")
+private const val CHIPS_IN_ROW = 3
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +108,6 @@ fun AddRecipeScreen(
     viewModel: AddRecipeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val chipWidth = rememberChipWidth(StandardCategories)
     val focusManager = LocalFocusManager.current
     var showAddCategoryDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirmationDialog by rememberSaveable { mutableStateOf(false) }
@@ -220,7 +224,7 @@ fun AddRecipeScreen(
                         Box(modifier = Modifier.fillMaxSize()) {
                             AsyncImage(
                                 model = uiState.imagePath,
-                                contentDescription = "Recipe photo",
+                                contentDescription = "Фото блюда",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -248,7 +252,7 @@ fun AddRecipeScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.AddAPhoto,
-                                contentDescription = "Добавить фото блюда",
+                                contentDescription = null,
                                 tint = accentColor,
                                 modifier = Modifier.size(38.dp)
                             )
@@ -329,46 +333,47 @@ fun AddRecipeScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            // 3. 3 Metadata Cards: TIME, SERVES, LEVEL
+            // 3. Time, servings and difficulty
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // TIME Card
-                MetadataAdjustCard(
+                MetadataCard(
                     icon = Icons.Outlined.Timer,
-                    label = "ВРЕМЯ",
+                    label = "Время",
                     value = "${uiState.cookingTime} мин",
+                    decreaseDescription = "Меньше времени",
+                    increaseDescription = "Больше времени",
                     onDecrease = { viewModel.updateTime(uiState.cookingTime - 5) },
                     onIncrease = { viewModel.updateTime(uiState.cookingTime + 5) },
+                    canDecrease = uiState.cookingTime > 0,
                     modifier = Modifier.weight(1f)
                 )
 
-                // SERVES Card
-                MetadataAdjustCard(
+                MetadataCard(
                     icon = Icons.Outlined.People,
-                    label = "ПОРЦИИ",
+                    label = "Порции",
                     value = "${uiState.servings}",
+                    decreaseDescription = "Меньше порций",
+                    increaseDescription = "Больше порций",
                     onDecrease = { viewModel.updateServings(uiState.servings - 1) },
                     onIncrease = { viewModel.updateServings(uiState.servings + 1) },
+                    canDecrease = uiState.servings > 1,
                     modifier = Modifier.weight(1f)
                 )
 
-                // LEVEL Card
-                MetadataLevelCard(
+                val difficulty = formatDifficulty(uiState.difficulty)
+                val level = DifficultyLevels.indexOf(difficulty).coerceAtLeast(0)
+                MetadataCard(
                     icon = Icons.Outlined.DinnerDining,
-                    label = "СЛОЖНОСТЬ",
-                    level = uiState.difficulty,
-                    onCycleLevel = {
-                        val next = when (uiState.difficulty) {
-                            "Легко" -> "Средне"
-                            "Средне" -> "Сложно"
-                            "Easy" -> "Medium"
-                            "Medium" -> "Hard"
-                            else -> "Легко"
-                        }
-                        viewModel.updateDifficulty(next)
-                    },
+                    label = "Сложность",
+                    value = difficulty,
+                    decreaseDescription = "Проще",
+                    increaseDescription = "Сложнее",
+                    onDecrease = { viewModel.updateDifficulty(DifficultyLevels[level - 1]) },
+                    onIncrease = { viewModel.updateDifficulty(DifficultyLevels[level + 1]) },
+                    canDecrease = level > 0,
+                    canIncrease = level < DifficultyLevels.lastIndex,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -395,67 +400,59 @@ fun AddRecipeScreen(
                             category = meal,
                             isSelected = uiState.mealType.equals(meal, ignoreCase = true),
                             onClick = { viewModel.selectMealType(meal) },
-                            width = chipWidth
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             }
 
-            // 4B. Block «Category»: Standard + custom categories + "+ Добавить"
+            // 4B. Block «Category»: standard and custom categories, and a button to add one
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Категория блюда",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = InkDark
-                    )
-
-                    if (uiState.category.isNotBlank() && !MealTypeOptions.any { it.equals(uiState.category, ignoreCase = true) }) {
-                        Text(
-                            text = uiState.category,
-                            fontFamily = HandwrittenFamily,
-                            fontSize = 16.sp,
-                            color = accentColor
-                        )
-                    }
-                }
+                Text(
+                    text = "Категория блюда",
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = InkDark
+                )
 
                 val allCategories = remember(uiState.customCategories) {
                     (DefaultCategoryOptions + uiState.customCategories).distinct()
                 }
 
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
-                ) {
-                    item {
-                        AddCategoryButton(
-                            onClick = { showAddCategoryDialog = true }
-                        )
-                    }
-
-                    items(allCategories) { cat ->
-                        CategoryChip(
-                            category = cat,
-                            isSelected = uiState.category.equals(cat, ignoreCase = true),
-                            onClick = { viewModel.selectCategory(cat) },
-                            width = chipWidth
-                        )
+                // The last cell, null, is the button that adds a category
+                (allCategories + null).chunked(CHIPS_IN_ROW).forEach { rowCategories ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowCategories.forEach { category ->
+                            if (category == null) {
+                                AddCategoryButton(
+                                    onClick = { showAddCategoryDialog = true },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            } else {
+                                CategoryChip(
+                                    category = category,
+                                    isSelected = uiState.category.equals(category, ignoreCase = true),
+                                    onClick = { viewModel.selectCategory(category) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        // Keeps the chips of an incomplete row as wide as the others
+                        repeat(CHIPS_IN_ROW - rowCategories.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
 
-            // 5. Block «Ingredients»: Count badge, list with checkboxes, "+ add line" button in dashed border
+            // 5. Block «Ingredients»: count badge, list with checkboxes, button to add a line
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -472,19 +469,22 @@ fun AddRecipeScreen(
                         color = InkDark
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "${uiState.ingredients.size}",
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = accentColor
-                        )
+                    val ingredientCount = uiState.ingredients.count { it.isNotBlank() }
+                    if (ingredientCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(accentColor.copy(alpha = 0.15f))
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "$ingredientCount",
+                                fontFamily = HandwrittenFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = accentColor
+                            )
+                        }
                     }
                 }
 
@@ -542,40 +542,10 @@ fun AddRecipeScreen(
                     }
                 }
 
-                // "+ add line" button in dashed border
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .dashedBorder(
-                            color = DottedBorderColor,
-                            strokeWidth = 1.5.dp,
-                            cornerRadius = 10.dp
-                        )
-                        .clickable { viewModel.addIngredientLine() }
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Добавить строку",
-                            tint = accentColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "+ добавить строку",
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = accentColor
-                        )
-                    }
-                }
+                AddLineButton(text = "Добавить строку", onClick = viewModel::addIngredientLine)
             }
 
-            // 6. Block «Method»: Numbered steps, "+ add step" button in dashed border
+            // 6. Block «Method»: numbered steps, button to add a step
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -596,7 +566,7 @@ fun AddRecipeScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .padding(top = 10.dp, end = 8.dp)
+                                .padding(top = 14.dp, end = 8.dp)
                                 .size(28.dp)
                                 .clip(CircleShape)
                                 .background(accentColor),
@@ -627,7 +597,7 @@ fun AddRecipeScreen(
                                 fontSize = 18.sp,
                                 color = InkDark
                             ),
-                            singleLine = true,
+                            singleLine = false,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             colors = OutlinedTextFieldDefaults.colors(
@@ -653,37 +623,7 @@ fun AddRecipeScreen(
                     }
                 }
 
-                // "+ add step" button in dashed border
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .dashedBorder(
-                            color = DottedBorderColor,
-                            strokeWidth = 1.5.dp,
-                            cornerRadius = 10.dp
-                        )
-                        .clickable { viewModel.addStepLine() }
-                        .padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Добавить шаг",
-                            tint = accentColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "+ добавить шаг",
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = accentColor
-                        )
-                    }
-                }
+                AddLineButton(text = "Добавить шаг", onClick = viewModel::addStepLine)
             }
 
             // 7. Block «Notes»: Notes input field
@@ -705,7 +645,6 @@ fun AddRecipeScreen(
                         .shadow(2.dp, RoundedCornerShape(10.dp))
                         .background(StickerYellow, RoundedCornerShape(10.dp))
                         .border(1.dp, DottedBorderColor.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-                        .padding(12.dp)
                 ) {
                     OutlinedTextField(
                         value = uiState.notes,
@@ -723,7 +662,8 @@ fun AddRecipeScreen(
                             fontSize = 18.sp,
                             color = InkDark
                         ),
-                        singleLine = true,
+                        singleLine = false,
+                        minLines = 3,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -743,7 +683,7 @@ fun AddRecipeScreen(
                 enabled = !uiState.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .heightIn(min = 52.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = accentColor
@@ -768,7 +708,7 @@ fun AddRecipeScreen(
                     onClick = { showDeleteConfirmationDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
+                        .heightIn(min = 52.dp),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.7f)),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -890,199 +830,139 @@ private fun AddCategoryDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     }
 }
 
-/**
- * Metadata parameter adjustment card (TIME, SERVES).
- */
+/** Card that shows a recipe parameter and changes it with two buttons. */
 @Composable
-private fun MetadataAdjustCard(
+private fun MetadataCard(
     icon: ImageVector,
     label: String,
     value: String,
+    decreaseDescription: String,
+    increaseDescription: String,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    canDecrease: Boolean = true,
+    canIncrease: Boolean = true
 ) {
-    Box(
+    Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
             .background(BakedMilk, RoundedCornerShape(12.dp))
             .border(1.dp, DottedBorderColor, RoundedCornerShape(12.dp))
-            .padding(8.dp)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+        // Above the label, because a long label needs the whole width of the card
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accentColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = label,
+            fontFamily = HandwrittenFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = InkWashed
+        )
+        Text(
+            text = value,
+            fontFamily = HandwrittenFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            lineHeight = 24.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = InkDark
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = accentColor,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = label,
-                    fontFamily = HandwrittenFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InkWashed
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = value,
-                fontFamily = HandwrittenFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = InkDark
+            StepperButton(
+                icon = Icons.Default.Remove,
+                description = decreaseDescription,
+                onClick = onDecrease,
+                enabled = canDecrease
             )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                        .border(1.dp, DottedBorderColor, CircleShape)
-                        .clickable(onClick = onDecrease),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("-", fontFamily = HandwrittenFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark)
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                        .border(1.dp, DottedBorderColor, CircleShape)
-                        .clickable(onClick = onIncrease),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("+", fontFamily = HandwrittenFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark)
-                }
-            }
+            StepperButton(
+                icon = Icons.Default.Add,
+                description = increaseDescription,
+                onClick = onIncrease,
+                enabled = canIncrease
+            )
         }
     }
 }
 
-/**
- * Metadata level toggle card (LEVEL: Easy / Medium / Hard).
- */
+/** Dashed button under a list that adds one more line to it. */
 @Composable
-private fun MetadataLevelCard(
-    icon: ImageVector,
-    label: String,
-    level: String,
-    onCycleLevel: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(BakedMilk, RoundedCornerShape(12.dp))
-            .border(1.dp, DottedBorderColor, RoundedCornerShape(12.dp))
-            .clickable(onClick = onCycleLevel)
-            .padding(8.dp)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = accentColor,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = label,
-                    fontFamily = HandwrittenFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InkWashed
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = level,
-                fontFamily = HandwrittenFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = InkDark
+private fun AddLineButton(text: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .dashedBorder(
+                color = DottedBorderColor,
+                strokeWidth = 1.5.dp,
+                cornerRadius = 10.dp
             )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(accentColor.copy(alpha = 0.2f))
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Сменить",
-                    fontFamily = HandwrittenFamily,
-                    fontSize = 16.sp,
-                    color = accentColor
-                )
-            }
-        }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = accentColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = text,
+            fontFamily = HandwrittenFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            color = accentColor
+        )
     }
 }
 
-/**
- * Button chip to add a custom category.
- */
+/** Chip-sized button that adds a custom category. */
 @Composable
 private fun AddCategoryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Row(
         modifier = modifier
+            .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White, RoundedCornerShape(16.dp))
+            .background(Color.White)
             .border(1.dp, accentColor.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "Добавить категорию",
-                tint = accentColor,
-                modifier = Modifier.size(16.dp)
-            )
-            Text(
-                text = "Добавить",
-                fontFamily = HandwrittenFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = accentColor
-            )
-        }
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = "Добавить категорию",
+            tint = accentColor,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = "Своя",
+            fontFamily = HandwrittenFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            lineHeight = 20.sp,
+            maxLines = 1,
+            color = accentColor
+        )
     }
 }
