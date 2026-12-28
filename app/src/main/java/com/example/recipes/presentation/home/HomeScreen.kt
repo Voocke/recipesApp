@@ -117,10 +117,14 @@ enum class ShowcaseSection {
     BOOKMARKS
 }
 
-/** Lists that the glass switch at the bottom chooses between. */
-private enum class RecipeList(val title: String) {
-    ADDED("Недавно добавленные"),
-    OPENED("Недавно открытые")
+/**
+ * Lists that the glass switch at the bottom chooses between.
+ *
+ * @param shortTitle Fits on one line of the switch next to the add button.
+ */
+private enum class RecipeList(val title: String, val shortTitle: String) {
+    ADDED("Недавно добавленные", "Добавленные"),
+    OPENED("Недавно открытые", "Открытые")
 }
 
 /** Position of the list title in the grid, after the header, showcase, search, and categories. */
@@ -195,42 +199,47 @@ fun HomeScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = PaperCream,
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = onAddRecipeClick,
-                    // Tinted so that the main action stays visible on the light page
-                    modifier = Modifier.glass(glassState, CircleShape, tint = GlassTint.ACCENT),
-                    containerColor = Color.Transparent,
-                    contentColor = Color.White,
-                    shape = CircleShape,
-                    // A shadow would show through the glass
-                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Добавить рецепт",
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            },
             bottomBar = {
-                GlassSwitch(
-                    options = RecipeList.entries.map { it.title },
-                    selectedIndex = currentList.ordinal,
-                    onSelect = { index ->
-                        currentList = RecipeList.entries[index]
-                        // Without this the grid keeps following the recipe that was on top
-                        if (gridState.firstVisibleItemIndex > LIST_TITLE_INDEX) {
-                            coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
-                        }
-                    },
-                    glassState = glassState,
+                Row(
                     modifier = Modifier
                         .windowInsetsPadding(
                             WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                         )
-                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                )
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GlassSwitch(
+                        options = RecipeList.entries.map { it.shortTitle },
+                        selectedIndex = currentList.ordinal,
+                        onSelect = { index ->
+                            currentList = RecipeList.entries[index]
+                            // Without this the grid keeps following the recipe that was on top
+                            if (gridState.firstVisibleItemIndex > LIST_TITLE_INDEX) {
+                                coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
+                            }
+                        },
+                        glassState = glassState,
+                        modifier = Modifier.weight(1f)
+                    )
+                    // As tall as the switch
+                    FloatingActionButton(
+                        onClick = onAddRecipeClick,
+                        // Tinted so that the main action stays visible on the light page
+                        modifier = Modifier.glass(glassState, CircleShape, tint = GlassTint.ACCENT),
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White,
+                        shape = CircleShape,
+                        // A shadow would show through the glass
+                        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Добавить рецепт",
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
             }
         ) { paddingValues ->
             val displayedRecipes = when (currentList) {
@@ -259,7 +268,7 @@ fun HomeScreen(
                 // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
                 contentPadding = PaddingValues(
                     top = paddingValues.calculateTopPadding(),
-                    bottom = paddingValues.calculateBottomPadding() + 80.dp
+                    bottom = paddingValues.calculateBottomPadding() + 16.dp
                 ),
                 horizontalArrangement = Arrangement.spacedBy(CardGap),
                 verticalArrangement = Arrangement.spacedBy(CardGap)
