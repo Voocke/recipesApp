@@ -86,24 +86,25 @@ import coil.request.ImageRequest
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.presentation.add_recipe.StandardCategories
 import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
+import com.example.recipes.ui.components.BackgroundBlur
+import com.example.recipes.ui.components.BackgroundPicker
+import com.example.recipes.ui.components.BlurButton
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.GlassSwitch
 import com.example.recipes.ui.components.GlassTint
-import com.example.recipes.ui.components.PalettePicker
-import com.example.recipes.ui.components.SaturationButton
+import com.example.recipes.ui.components.PageBackground
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.glassSource
+import com.example.recipes.ui.components.pageBackground
 import com.example.recipes.ui.components.rememberChipWidth
 import com.example.recipes.ui.components.rememberGlassState
-import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.accentColor
 
@@ -155,6 +156,8 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
     var currentList by rememberSaveable { mutableStateOf(RecipeList.ADDED) }
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
+    var background by rememberSaveable { mutableStateOf(PageBackground.PETALS) }
+    var backgroundBlur by rememberSaveable { mutableStateOf(BackgroundBlur.NONE) }
 
     val chipWidth = rememberChipWidth(StandardCategories)
     val glassState = rememberGlassState()
@@ -233,7 +236,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .glassSource(glassState)
-                .tablecloth(LocalPaletteState.current)
+                .pageBackground(background, backgroundBlur)
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
             // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
             contentPadding = PaddingValues(
@@ -268,7 +271,7 @@ fun HomeScreen(
                             )
                         }
                     }
-                    PalettePicker()
+                    BackgroundPicker(selected = background, onSelect = { background = it })
                 }
             }
 
@@ -310,7 +313,7 @@ fun HomeScreen(
                             }
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        SaturationButton()
+                        BlurButton(blur = backgroundBlur, onClick = { backgroundBlur = backgroundBlur.next() })
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -623,7 +626,7 @@ private fun ShowcaseTabButton(
     count: Int,
     onClick: () -> Unit
 ) {
-    val bgColor = if (isSelected) accentColor else BakedMilk
+    val bgColor = if (isSelected) accentColor else Color.Transparent
     val textColor = if (isSelected) Color.White else InkDark
     val borderModifier = if (isSelected) Modifier else Modifier.border(1.dp, DottedBorderColor, TabShape)
 

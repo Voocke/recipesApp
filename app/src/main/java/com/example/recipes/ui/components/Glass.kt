@@ -3,7 +3,6 @@ package com.example.recipes.ui.components
 import android.os.Build
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,20 +32,12 @@ import dev.chrisbanes.haze.hazeSource
  * @param frostedAlpha Density of the frosted glass, enough for its text over any photo.
  * @param liquidAlpha Lowest density of the liquid glass, which gets denser by itself where needed.
  */
-enum class GlassTint(val frostedAlpha: Float, val liquidAlpha: Float) {
+enum class GlassTint(val color: Color, val frostedAlpha: Float, val liquidAlpha: Float) {
     /** For dark text and icons. */
-    PAPER(frostedAlpha = 0.6f, liquidAlpha = 0.35f),
+    PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
     /** For a white icon of the main action. */
-    ACCENT(frostedAlpha = 0.7f, liquidAlpha = 0.6f);
-
-    val color: Color
-        @Composable
-        @ReadOnlyComposable
-        get() = when (this) {
-            PAPER -> PaperCream
-            ACCENT -> accentColor
-        }
+    ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f)
 }
 
 /** Connects glass with the content behind it. */
