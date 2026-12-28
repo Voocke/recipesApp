@@ -1,6 +1,9 @@
 package com.example.recipes.presentation.detail
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -10,15 +13,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +72,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -71,6 +82,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.presentation.home.formatCookingTime
 import com.example.recipes.ui.components.RecipeParamPill
+import com.example.recipes.ui.components.StatusBarIcons
 import com.example.recipes.ui.components.StickyNote
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.components.glass
@@ -210,25 +222,39 @@ fun RecipeDetailScreen(
             val cuisineName = details.tags.firstOrNull()?.name ?: recipe.category
             val cuisineColor = getCategoryColor(cuisineName)
 
+            // The photo is as large as fits: full width, cropped only if that makes it too tall or too low
+            var photoRatio by rememberSaveable(recipe.imgPath) { mutableStateOf<Float?>(null) }
+            var isPhotoDark by rememberSaveable(recipe.imgPath) { mutableStateOf(false) }
+            val window = LocalConfiguration.current
+            val headerHeight by animateDpAsState(
+                targetValue = photoRatio?.let { ratio ->
+                    (window.screenWidthDp / ratio)
+                        .coerceAtMost(window.screenHeightDp * MAX_PHOTO_SCREEN_SHARE)
+                        .coerceAtLeast(MIN_PHOTO_HEIGHT)
+                        .dp
+                } ?: 260.dp,
+                label = "headerHeight"
+            )
+
+            val scrollState = rememberScrollState()
+            val density = LocalDensity.current
+            val statusBarHeight = WindowInsets.statusBars.getTop(density)
+            val isPhotoUnderStatusBar by remember(density, statusBarHeight) {
+                derivedStateOf {
+                    scrollState.value < with(density) { headerHeight.toPx() } - statusBarHeight
+                }
+            }
+            StatusBarIcons(areWhite = isPhotoDark && isPhotoUnderStatusBar)
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
+                    // No padding at the top: the photo goes under the transparent status bar
+                    .padding(bottom = paddingValues.calculateBottomPadding())
+                    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
+                    .verticalScroll(scrollState)
             ) {
-                // 1. Header: Whole dish photo with custom WavyCutShape and glass buttons.
-                // It is as large as fits: full width unless that makes it too tall
-                var photoRatio by rememberSaveable(recipe.imgPath) { mutableStateOf<Float?>(null) }
-                val window = LocalConfiguration.current
-                val headerHeight by animateDpAsState(
-                    targetValue = photoRatio?.let { ratio ->
-                        (window.screenWidthDp / ratio)
-                            .coerceAtMost(window.screenHeightDp * MAX_PHOTO_SCREEN_SHARE)
-                            .coerceAtLeast(MIN_PHOTO_HEIGHT)
-                            .dp
-                    } ?: 260.dp,
-                    label = "headerHeight"
-                )
+                // 1. Header: Dish photo with custom WavyCutShape and glass buttons
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -246,13 +272,16 @@ fun RecipeDetailScreen(
                             model = ImageRequest.Builder(LocalContext.current)
                                 .data(recipe.imgPath)
                                 .size(width = 1200, height = 1600)
+                                // Pixels of hardware bitmaps can't be read to find out if the photo is dark
+                                .allowHardware(false)
                                 .crossfade(true)
                                 .build(),
                             contentDescription = recipe.title,
-                            contentScale = ContentScale.Fit,
+                            contentScale = ContentScale.Crop,
                             onSuccess = { state ->
                                 val photo = state.painter.intrinsicSize
                                 if (photo.isSpecified && photo.height > 0f) photoRatio = photo.width / photo.height
+                                isPhotoDark = state.result.drawable.isDarkAtTop()
                             },
                             modifier = photoModifier
                         )
@@ -516,6 +545,21 @@ fun RecipeDetailScreen(
     }
 }
 
+/** Whether dark status bar icons would be hard to see over this photo. */
+private fun Drawable.isDarkAtTop(): Boolean {
+    val bitmap = (this as? BitmapDrawable)?.bitmap ?: return false
+    val samples = 8
+    var luminance = 0f
+    for (row in 0 until samples) {
+        for (column in 0 until samples) {
+            val x = bitmap.width * column / samples
+            val y = bitmap.height / 4 * row / samples
+            luminance += AndroidColor.luminance(bitmap.getPixel(x, y))
+        }
+    }
+    return luminance / (samples * samples) < 0.2f
+}
+
 /** Round glass button over the dish photo. */
 @Composable
 private fun PhotoButton(
@@ -529,7 +573,7 @@ private fun PhotoButton(
         onClick = onClick,
         modifier = modifier
             .statusBarsPadding()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .glass(hazeState, CircleShape)
             .size(42.dp)
     ) {

@@ -88,13 +88,13 @@ import com.example.recipes.presentation.add_recipe.StandardCategories
 import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.GlassSwitch
-import com.example.recipes.ui.components.PaperPattern
-import com.example.recipes.ui.components.PaperPatternPicker
 import com.example.recipes.ui.components.ScotchTape
+import com.example.recipes.ui.components.TableclothPalette
+import com.example.recipes.ui.components.TableclothPicker
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
-import com.example.recipes.ui.components.paperPattern
 import com.example.recipes.ui.components.rememberChipWidth
+import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -156,7 +156,7 @@ fun HomeScreen(
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
     val chipWidth = rememberChipWidth(StandardCategories)
-    var backgroundPattern by rememberSaveable { mutableStateOf(PaperPattern.KITCHEN) }
+    var tableclothPalette by rememberSaveable { mutableStateOf(TableclothPalette.TERRACOTTA) }
     val hazeState = remember { HazeState() }
     val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
@@ -233,12 +233,13 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .hazeSource(hazeState)
-                .paperPattern(backgroundPattern)
-                .windowInsetsPadding(
-                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
-                ),
-            // Recipes scroll under the glass switch, but the last ones can be raised above it
-            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding() + 80.dp),
+                .tablecloth(tableclothPalette)
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
+            // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
+            contentPadding = PaddingValues(
+                top = paddingValues.calculateTopPadding(),
+                bottom = paddingValues.calculateBottomPadding() + 80.dp
+            ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -267,9 +268,9 @@ fun HomeScreen(
                             )
                         }
                     }
-                    PaperPatternPicker(
-                        selected = backgroundPattern,
-                        onSelect = { backgroundPattern = it }
+                    TableclothPicker(
+                        selected = tableclothPalette,
+                        onSelect = { tableclothPalette = it }
                     )
                 }
             }
