@@ -1,0 +1,60 @@
+@font-face {
+  font-family: Caveat;
+  src: url("caveat_bold.ttf");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f9f6ee;
+  --card: #f0eae1;
+  --line: #d4c9bc;
+  --ink: #2c2523;
+  --ink-soft: #665f5b;
+  --accent: #ad5010;
+  --check: #e07b2e1f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(90deg, var(--check) 0 76px, transparent 76px 152px) center top,
+    repeating-linear-gradient(var(--check) 0 76px, transparent 76px 152px) center top,
+    var(--paper);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+article {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+h1, h2 {
+  font-family: Caveat, cursive;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 { margin: 0 0 0.75rem; font-size: 2.75rem; }
+h2 { margin: 2rem 0 0.5rem; font-size: 1.75rem; }
+p, ul { margin: 0 0 1rem; }
+li { margin-bottom: 0.375rem; }
+article > :last-child { margin-bottom: 0; }
+
+a { color: var(--accent); text-underline-offset: 0.15em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.icon { display: block; width: 72px; height: 72px; margin-bottom: 1rem; }
+.soft { color: var(--ink-soft); }
