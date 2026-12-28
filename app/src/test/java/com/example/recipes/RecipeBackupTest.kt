@@ -147,6 +147,7 @@ class RecipeBackupTest {
         override suspend fun updateLastViewed(rid: Long, timestamp: Long) {}
         override suspend fun toggleFavorite(rid: Long, isFavorite: Boolean) {}
         override suspend fun setIngredientChecked(ingredientId: Long, isChecked: Boolean) {}
+        override suspend fun uncheckIngredients(recipeId: Long) {}
         override suspend fun insertRecipe(recipe: Recipe): Long = 1L
         override suspend fun insertIngredients(ingredients: List<Ingredient>): List<Long> = emptyList()
         override suspend fun insertSteps(steps: List<RecipeStep>): List<Long> = emptyList()

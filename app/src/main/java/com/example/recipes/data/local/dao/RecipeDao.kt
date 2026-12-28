@@ -48,6 +48,9 @@ interface RecipeDao {
     @Query("UPDATE ingredients SET isChecked = :isChecked WHERE id = :ingredientId")
     suspend fun setIngredientChecked(ingredientId: Long, isChecked: Boolean)
 
+    @Query("UPDATE ingredients SET isChecked = 0 WHERE recipeId = :recipeId")
+    suspend fun uncheckIngredients(recipeId: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecipe(recipe: Recipe): Long
 

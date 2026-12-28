@@ -52,6 +52,22 @@ val TitleMedium = TextStyle(
     lineHeight = 24.sp
 )
 
+// Cooking mode is read from a distance, so it uses the plain font at a large size
+val CookingStep = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = FontWeight.Normal,
+    fontSize = 26.sp,
+    lineHeight = 38.sp
+)
+
+val TimerDigits = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = FontWeight.Bold,
+    fontSize = 24.sp,
+    lineHeight = 28.sp,
+    fontFeatureSettings = "tnum"
+)
+
 // Set of Material typography styles integrated with Craft aesthetic
 val Typography = Typography(
     displayLarge = TextStyle(

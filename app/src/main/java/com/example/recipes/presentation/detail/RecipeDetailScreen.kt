@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,13 +33,17 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +62,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -74,8 +78,8 @@ import com.example.recipes.ui.theme.HeadlineLarge
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.TitleMedium
 import com.example.recipes.ui.theme.getCategoryColor
 
 fun formatDifficulty(difficulty: String): String = when (difficulty.lowercase().trim()) {
@@ -104,6 +108,8 @@ fun RecipeDetailScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     onEditRecipe: () -> Unit = {},
+    onStartCooking: (servings: Int) -> Unit = {},
+    onOpenShoppingList: () -> Unit = {},
     viewModel: RecipeDetailViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -113,11 +119,24 @@ fun RecipeDetailScreen(
         viewModel.loadRecipe(recipeId)
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(viewModel) {
+        viewModel.addedToShopping.collect {
+            val result = snackbarHostState.showSnackbar(
+                message = "Добавлено в список покупок",
+                actionLabel = "Открыть",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) onOpenShoppingList()
+        }
+    }
+
     val details = uiState.recipe
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (details != null) {
                 Surface(
@@ -440,88 +459,35 @@ fun RecipeDetailScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
+
+                    if (details.steps.isNotEmpty()) {
+                        Button(
+                            onClick = { onStartCooking(uiState.servings) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Terracotta,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(text = "Начать готовить", style = TitleMedium)
+                        }
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
-
-                // 3. Block «Ingredients»: Interactive checklist with live counter (0/7 checked)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Ингредиенты",
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp,
-                            color = InkDark
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(SageGreen.copy(alpha = 0.18f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "${uiState.checkedCount}/${uiState.totalIngredientsCount} готово",
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = SageGreen
-                            )
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White)
-                            .border(1.dp, DottedBorderColor.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                            .padding(8.dp)
-                    ) {
-                        details.ingredients.sortedBy { it.orderIndex }.forEach { ingredient ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        viewModel.toggleIngredient(ingredient.id, !ingredient.isChecked)
-                                    }
-                                    .padding(vertical = 4.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(
-                                    checked = ingredient.isChecked,
-                                    onCheckedChange = { isChecked ->
-                                        viewModel.toggleIngredient(ingredient.id, isChecked)
-                                    },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = SageGreen,
-                                        uncheckedColor = DottedBorderColor
-                                    )
-                                )
-
-                                Spacer(modifier = Modifier.width(6.dp))
-
-                                Text(
-                                    text = ingredient.text,
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        textDecoration = if (ingredient.isChecked) TextDecoration.LineThrough else null
-                                    ),
-                                    color = if (ingredient.isChecked) InkWashed else InkDark
-                                )
-                            }
-                        }
-                    }
+                // 3. Block «Ingredients»: servings, checklist, and shopping list
+                if (details.ingredients.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(22.dp))
+                    IngredientsSection(
+                        uiState = uiState,
+                        onServingsChange = viewModel::changeServings,
+                        onCheckedChange = viewModel::toggleIngredient,
+                        onResetChecks = viewModel::uncheckAllIngredients,
+                        onAddToShoppingList = viewModel::addToShoppingList,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(22.dp))

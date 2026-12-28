@@ -20,8 +20,10 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -68,6 +70,13 @@ sealed class CraftNavItem(
         unselectedIcon = Icons.Outlined.History
     )
 
+    data object Shopping : CraftNavItem(
+        route = "shopping",
+        label = "Покупки",
+        selectedIcon = Icons.Filled.ShoppingCart,
+        unselectedIcon = Icons.Outlined.ShoppingCart
+    )
+
     data object Settings : CraftNavItem(
         route = "settings",
         label = "Настройки",
@@ -77,7 +86,7 @@ sealed class CraftNavItem(
 
     companion object {
         val items: List<CraftNavItem>
-            get() = listOf(AllRecipes, Recent, Settings)
+            get() = listOf(AllRecipes, Recent, Shopping, Settings)
     }
 }
 
@@ -90,7 +99,7 @@ private val TopDividerDashEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 1
  * @param currentRoute Currently active navigation route.
  * @param onNavigate Callback when a navigation item is selected.
  * @param modifier Modifier for styling and layout.
- * @param items List of navigation destinations (defaults to AllRecipes, Recent, Settings).
+ * @param items List of navigation destinations (defaults to AllRecipes, Recent, Shopping, Settings).
  */
 @Composable
 fun CraftBottomBar(

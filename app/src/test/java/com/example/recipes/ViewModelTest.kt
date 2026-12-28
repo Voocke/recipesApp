@@ -10,6 +10,7 @@ import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.local.relations.RecipeWithTags
 import com.example.recipes.data.repository.RecipeRepository
+import com.example.recipes.data.repository.ShoppingListRepository
 import com.example.recipes.presentation.add_recipe.AddRecipeUiState
 import com.example.recipes.presentation.add_recipe.AddRecipeViewModel
 import com.example.recipes.presentation.detail.RecipeDetailUiState
@@ -42,7 +43,9 @@ class ViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRecipeDao: FakeRecipeDao
     private lateinit var fakeTagDao: FakeTagDao
+    private lateinit var fakeShoppingDao: FakeShoppingDao
     private lateinit var repository: RecipeRepository
+    private lateinit var shoppingList: ShoppingListRepository
 
     @Before
     fun setUp() {
@@ -50,6 +53,8 @@ class ViewModelTest {
         fakeRecipeDao = FakeRecipeDao()
         fakeTagDao = FakeTagDao()
         repository = RecipeRepository(fakeRecipeDao, fakeTagDao)
+        fakeShoppingDao = FakeShoppingDao()
+        shoppingList = ShoppingListRepository(fakeShoppingDao)
     }
 
     @After
@@ -515,7 +520,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository)
+        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
         detailViewModel.loadRecipe(55L)
 
         val state = detailViewModel.uiState.value
@@ -540,6 +545,52 @@ class ViewModelTest {
     }
 
     @Test
+    fun testServingsScaleIngredientsAndShoppingList() = runTest {
+        fakeRecipeDao.addSample(
+            createSampleRecipe(
+                id = 56L,
+                title = "Блины",
+                servings = 2,
+                ingredients = listOf(
+                    Ingredient(id = 1L, recipeId = 56L, text = "200 г муки", orderIndex = 1),
+                    Ingredient(id = 2L, recipeId = 56L, text = "1 яйцо", orderIndex = 2, isChecked = true)
+                )
+            )
+        )
+        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        detailViewModel.loadRecipe(56L)
+        assertEquals(2, detailViewModel.uiState.value.servings)
+
+        detailViewModel.changeServings(4)
+        assertTrue(detailViewModel.getShareText().contains("400 г муки"))
+
+        // The checked ingredient is already at home
+        detailViewModel.addToShoppingList()
+        assertEquals(listOf("400 г муки"), fakeShoppingDao.getUnchecked().map { it.text })
+    }
+
+    @Test
+    fun testUncheckAllIngredients() = runTest {
+        fakeRecipeDao.addSample(
+            createSampleRecipe(
+                id = 57L,
+                title = "Блины",
+                ingredients = listOf(
+                    Ingredient(id = 1L, recipeId = 57L, text = "Мука", isChecked = true),
+                    Ingredient(id = 2L, recipeId = 57L, text = "Молоко", isChecked = true)
+                )
+            )
+        )
+        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        detailViewModel.loadRecipe(57L)
+        assertEquals(2, detailViewModel.uiState.value.checkedCount)
+
+        detailViewModel.uncheckAllIngredients()
+
+        assertEquals(0, detailViewModel.uiState.value.checkedCount)
+    }
+
+    @Test
     fun testRecipeDetailToggleFavorite() = runTest {
         val recipe = createSampleRecipe(
             id = 77L,
@@ -549,7 +600,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository)
+        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
         detailViewModel.loadRecipe(77L)
         assertFalse(detailViewModel.uiState.value.recipe!!.recipe.isFavorite)
 
@@ -581,7 +632,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository)
+        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
         detailViewModel.loadRecipe(99L)
 
         val shareText = detailViewModel.getShareText()
@@ -694,6 +745,17 @@ class ViewModelTest {
                     break
                 }
             }
+        }
+
+        override suspend fun uncheckIngredients(recipeId: Long) {
+            list.replaceAll { item ->
+                if (item.recipe.rid == recipeId) {
+                    item.copy(ingredients = item.ingredients.map { it.copy(isChecked = false) })
+                } else {
+                    item
+                }
+            }
+            flow.value = list.toList()
         }
 
         override suspend fun insertRecipe(recipe: Recipe): Long = recipe.rid.takeIf { it != 0L } ?: ++idCounter

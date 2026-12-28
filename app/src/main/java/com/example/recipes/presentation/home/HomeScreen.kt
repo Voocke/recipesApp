@@ -125,6 +125,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onRecipeClick: (Long) -> Unit,
     onAddRecipeClick: () -> Unit,
+    onShoppingClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -167,12 +168,14 @@ fun HomeScreen(
             CraftBottomBar(
                 currentRoute = currentNavTab,
                 onNavigate = { route ->
-                    if (route == CraftNavItem.Settings.route) {
-                        onSettingsClick()
-                    } else {
-                        currentNavTab = route
-                        if (route == CraftNavItem.Recent.route) {
-                            currentShowcaseSection = ShowcaseSection.RECENTLY_OPENED
+                    when (route) {
+                        CraftNavItem.Settings.route -> onSettingsClick()
+                        CraftNavItem.Shopping.route -> onShoppingClick()
+                        else -> {
+                            currentNavTab = route
+                            if (route == CraftNavItem.Recent.route) {
+                                currentShowcaseSection = ShowcaseSection.RECENTLY_OPENED
+                            }
                         }
                     }
                 }
@@ -193,9 +196,7 @@ fun HomeScreen(
                 ShowcaseSection.RECENTLY_OPENED -> {
                     if (uiState.recentlyOpened.isNotEmpty()) uiState.recentlyOpened else uiState.recentlyAdded.take(5)
                 }
-                ShowcaseSection.BOOKMARKS -> {
-                    if (uiState.favorites.isNotEmpty()) uiState.favorites else uiState.recentlyAdded.take(5)
-                }
+                ShowcaseSection.BOOKMARKS -> uiState.favorites
             }
         }
 
@@ -435,6 +436,8 @@ fun HomeScreen(
                                 "Рецепты по запросу «${uiState.searchQuery}» не найдены"
                             } else if (currentNavTab == CraftNavItem.Recent.route) {
                                 "Нет недавно открытых рецептов"
+                            } else if (uiState.selectedCategory != null) {
+                                "В категории «${uiState.selectedCategory}» пока нет рецептов"
                             } else {
                                 "Ваша кулинарная книга пока пуста"
                             },
@@ -448,6 +451,8 @@ fun HomeScreen(
                         Text(
                             text = if (uiState.searchQuery.isNotBlank()) {
                                 "Попробуйте изменить поисковый запрос"
+                            } else if (uiState.selectedCategory != null) {
+                                "Добавьте рецепт или выберите другую категорию"
                             } else {
                                 "Запишите свой первый семейный рецепт!"
                             },
@@ -522,7 +527,7 @@ fun RecipeSearchBar(
         modifier = modifier.fillMaxWidth(),
         placeholder = {
             Text(
-                text = "Поиск рецепта по названию...",
+                text = "Название, ингредиент или тег",
                 fontFamily = HandwrittenFamily,
                 fontSize = 18.sp,
                 color = InkWashed

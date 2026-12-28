@@ -70,6 +70,7 @@ import java.util.Locale
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onShoppingClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -137,8 +138,10 @@ fun SettingsScreen(
             CraftBottomBar(
                 currentRoute = CraftNavItem.Settings.route,
                 onNavigate = { route ->
-                    if (route == CraftNavItem.AllRecipes.route || route == CraftNavItem.Recent.route) {
-                        onNavigateBack()
+                    when (route) {
+                        CraftNavItem.Settings.route -> Unit
+                        CraftNavItem.Shopping.route -> onShoppingClick()
+                        else -> onNavigateBack()
                     }
                 }
             )

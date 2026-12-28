@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DinnerDining
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -51,7 +50,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -80,6 +78,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.recipes.ui.components.CategoryChip
+import com.example.recipes.ui.components.CraftDialog
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
@@ -794,237 +793,93 @@ fun AddRecipeScreen(
     if (showUnsavedChangesDialog) {
         val savesAsDraft = uiState.editingRecipeId == null || uiState.isDraft
 
-        AlertDialog(
-            onDismissRequest = { showUnsavedChangesDialog = false },
-            title = {
-                Text(
-                    text = "Сохранить изменения?",
-                    fontFamily = HandwrittenFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = InkDark
-                )
+        CraftDialog(
+            title = "Сохранить изменения?",
+            confirmText = if (savesAsDraft) "В черновик" else "Сохранить",
+            onConfirm = {
+                showUnsavedChangesDialog = false
+                viewModel.saveRecipe(isDraft = savesAsDraft)
             },
-            text = {
-                Text(
-                    text = if (savesAsDraft) {
-                        "Рецепт ещё не сохранён. Можно оставить его как черновик и дописать позже."
-                    } else {
-                        "Вы изменили рецепт, но не сохранили изменения."
-                    },
-                    fontFamily = HandwrittenFamily,
-                    fontSize = 18.sp,
-                    lineHeight = 22.sp,
-                    color = InkDark
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showUnsavedChangesDialog = false
-                        viewModel.saveRecipe(isDraft = savesAsDraft)
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Terracotta,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = if (savesAsDraft) "В черновик" else "Сохранить",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
+            onDismiss = { showUnsavedChangesDialog = false },
+            discardText = "Не сохранять",
+            onDiscard = {
+                showUnsavedChangesDialog = false
+                onNavigateBack()
+            }
+        ) {
+            Text(
+                if (savesAsDraft) {
+                    "Рецепт ещё не сохранён. Можно оставить его как черновик и дописать позже."
+                } else {
+                    "Вы изменили рецепт, но не сохранили изменения."
                 }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showUnsavedChangesDialog = false
-                        onNavigateBack()
-                    }
-                ) {
-                    Text(
-                        text = "Не сохранять",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        color = Terracotta
-                    )
-                }
-                TextButton(
-                    onClick = { showUnsavedChangesDialog = false }
-                ) {
-                    Text(
-                        text = "Отмена",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        color = InkWashed
-                    )
-                }
-            },
-            containerColor = PaperCream,
-            shape = RoundedCornerShape(16.dp)
-        )
+            )
+        }
     }
 
     if (showDeleteConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmationDialog = false },
-            title = {
-                Text(
-                    text = "Удалить рецепт?",
-                    fontFamily = HandwrittenFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = InkDark
-                )
+        CraftDialog(
+            title = "Удалить рецепт?",
+            confirmText = "Удалить",
+            onConfirm = {
+                showDeleteConfirmationDialog = false
+                viewModel.deleteRecipe()
             },
-            text = {
-                Text(
-                    text = "Вы действительно хотите удалить рецепт «${uiState.title.ifBlank { "Без названия" }}»?\n\nЭто действие нельзя будет отменить.",
-                    fontFamily = HandwrittenFamily,
-                    fontSize = 18.sp,
-                    lineHeight = 22.sp,
-                    color = InkDark
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteConfirmationDialog = false
-                        viewModel.deleteRecipe()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Terracotta,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Удалить",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDeleteConfirmationDialog = false }
-                ) {
-                    Text(
-                        text = "Отмена",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        color = InkWashed
-                    )
-                }
-            },
-            containerColor = PaperCream,
-            shape = RoundedCornerShape(16.dp)
-        )
+            onDismiss = { showDeleteConfirmationDialog = false }
+        ) {
+            Text("Вы действительно хотите удалить рецепт «${uiState.title.ifBlank { "Без названия" }}»?\n\nЭто действие нельзя будет отменить.")
+        }
     }
 
     if (showAddCategoryDialog) {
-        var newCategoryText by rememberSaveable { mutableStateOf("") }
+        AddCategoryDialog(
+            onAdd = { category ->
+                viewModel.addCustomCategory(category)
+                showAddCategoryDialog = false
+            },
+            onDismiss = { showAddCategoryDialog = false }
+        )
+    }
+}
 
-        AlertDialog(
-            onDismissRequest = { showAddCategoryDialog = false },
-            title = {
+@Composable
+private fun AddCategoryDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+
+    CraftDialog(
+        title = "Новая категория",
+        confirmText = "Добавить",
+        onConfirm = { onAdd(name) },
+        onDismiss = onDismiss,
+        confirmEnabled = name.isNotBlank()
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            placeholder = {
                 Text(
-                    text = "Новая категория",
+                    text = "например, Заготовки",
                     fontFamily = HandwrittenFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    color = InkDark
+                    fontSize = 16.sp,
+                    color = InkWashed
                 )
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Введите название категории блюда:",
-                        fontFamily = HandwrittenFamily,
-                        fontSize = 16.sp,
-                        color = InkWashed
-                    )
-                    OutlinedTextField(
-                        value = newCategoryText,
-                        onValueChange = { newCategoryText = it },
-                        placeholder = {
-                            Text(
-                                text = "например, Заготовки",
-                                fontFamily = HandwrittenFamily,
-                                fontSize = 16.sp,
-                                color = InkWashed
-                            )
-                        },
-                        textStyle = TextStyle(
-                            fontFamily = HandwrittenFamily,
-                            fontSize = 18.sp,
-                            color = InkDark
-                        ),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = {
-                            val trimmed = newCategoryText.trim()
-                            if (trimmed.isNotEmpty()) {
-                                viewModel.addCustomCategory(trimmed)
-                                showAddCategoryDialog = false
-                            }
-                        }),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Terracotta,
-                            unfocusedBorderColor = DottedBorderColor,
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val trimmed = newCategoryText.trim()
-                        if (trimmed.isNotEmpty()) {
-                            viewModel.addCustomCategory(trimmed)
-                            showAddCategoryDialog = false
-                        }
-                    },
-                    enabled = newCategoryText.trim().isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Terracotta,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Добавить",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showAddCategoryDialog = false }
-                ) {
-                    Text(
-                        text = "Отмена",
-                        fontFamily = HandwrittenFamily,
-                        fontSize = 16.sp,
-                        color = InkWashed
-                    )
-                }
-            },
-            containerColor = PaperCream,
-            shape = RoundedCornerShape(16.dp)
+            textStyle = TextStyle(
+                fontFamily = HandwrittenFamily,
+                fontSize = 18.sp,
+                color = InkDark
+            ),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onAdd(name) }),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Terracotta,
+                unfocusedBorderColor = DottedBorderColor,
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White
+            ),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

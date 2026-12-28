@@ -3,6 +3,7 @@ package com.example.recipes.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipes.data.repository.RecipeRepository
+import com.example.recipes.domain.matchesSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,28 +29,15 @@ class HomeViewModel @Inject constructor(
         _selectedCategory,
         _searchQuery
     ) { opened, favs, added, category, query ->
-        val trimmedQuery = query.trim()
         val filteredRecentlyAdded = added.filter { details ->
             val matchesCategory = category.isNullOrBlank() ||
                 details.recipe.category.equals(category, ignoreCase = true) ||
                 details.tags.any { it.name.equals(category, ignoreCase = true) }
-            val matchesSearch = trimmedQuery.isEmpty() ||
-                details.recipe.title.contains(trimmedQuery, ignoreCase = true)
-            matchesCategory && matchesSearch
-        }
-        val filteredOpened = if (trimmedQuery.isEmpty()) {
-            opened
-        } else {
-            opened.filter { it.recipe.title.contains(trimmedQuery, ignoreCase = true) }
-        }
-        val filteredFavs = if (trimmedQuery.isEmpty()) {
-            favs
-        } else {
-            favs.filter { it.recipe.title.contains(trimmedQuery, ignoreCase = true) }
+            matchesCategory && details.matchesSearch(query)
         }
         HomeUiState(
-            recentlyOpened = filteredOpened,
-            favorites = filteredFavs,
+            recentlyOpened = opened.filter { it.matchesSearch(query) },
+            favorites = favs.filter { it.matchesSearch(query) },
             recentlyAdded = filteredRecentlyAdded,
             selectedCategory = category,
             searchQuery = query,

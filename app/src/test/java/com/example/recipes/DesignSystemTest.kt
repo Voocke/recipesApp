@@ -76,9 +76,10 @@ class DesignSystemTest {
 
     @Test
     fun testCraftNavItems() {
-        assertEquals(3, CraftNavItem.items.size)
+        assertEquals(4, CraftNavItem.items.size)
         assertEquals("recipes", CraftNavItem.AllRecipes.route)
         assertEquals("recent", CraftNavItem.Recent.route)
+        assertEquals("shopping", CraftNavItem.Shopping.route)
         assertEquals("settings", CraftNavItem.Settings.route)
         assertNotNull(CraftNavItem.AllRecipes.selectedIcon)
         assertNotNull(CraftNavItem.AllRecipes.unselectedIcon)

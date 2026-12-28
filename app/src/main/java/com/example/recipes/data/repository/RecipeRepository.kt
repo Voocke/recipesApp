@@ -44,6 +44,8 @@ class RecipeRepository @Inject constructor(
     suspend fun setIngredientChecked(ingredientId: Long, isChecked: Boolean) =
         recipeDao.setIngredientChecked(ingredientId, isChecked)
 
+    suspend fun uncheckIngredients(recipeId: Long) = recipeDao.uncheckIngredients(recipeId)
+
     suspend fun updateRecipe(recipe: Recipe) = recipeDao.updateRecipe(recipe)
 
     suspend fun updateFullRecipe(
