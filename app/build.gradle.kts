@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.androidx.room)
     alias(libs.plugins.dagger.hilt)
 
 }
@@ -47,12 +46,14 @@ android {
     buildFeatures {
         compose = true
     }
-    room {
-        schemaDirectory("$projectDir/schemas")
-    }
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+// The Room Gradle plugin fails when the project path contains a space, so the folder is set through KSP
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
