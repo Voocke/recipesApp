@@ -355,6 +355,9 @@ fun RecipeDetailScreen(
                     // Cuisine & Category badges
                     val badges = remember(details) {
                         val list = mutableListOf<String>()
+                        if (recipe.isDraft) {
+                            list.add("Черновик")
+                        }
                         if (recipe.category.isNotBlank()) {
                             list.add(recipe.category)
                         }

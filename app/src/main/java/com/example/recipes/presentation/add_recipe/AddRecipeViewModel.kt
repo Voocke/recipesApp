@@ -54,6 +54,11 @@ class AddRecipeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddRecipeUiState())
     val uiState: StateFlow<AddRecipeUiState> = _uiState.asStateFlow()
 
+    private var requestedRecipeId: Long? = null
+    private var originalForm = AddRecipeUiState().formContent()
+    private var originalMealType = ""
+    private var originalCategory = ""
+
     init {
         viewModelScope.launch {
             try {
@@ -78,6 +83,27 @@ class AddRecipeViewModel @Inject constructor(
     companion object {
         const val MAX_TITLE_LENGTH = 80
     }
+
+    /**
+     * Returns true if [state] differs from what was loaded (or from an empty form for a new recipe).
+     */
+    fun hasUnsavedChanges(state: AddRecipeUiState): Boolean = state.formContent() != originalForm
+
+    /**
+     * Keeps only what the user can edit, ignoring blank lines that are never saved.
+     */
+    private fun AddRecipeUiState.formContent() = AddRecipeUiState(
+        title = title.trim(),
+        cookingTime = cookingTime,
+        servings = servings,
+        difficulty = difficulty,
+        mealType = mealType,
+        category = category,
+        ingredients = ingredients.map { it.trim() }.filter { it.isNotEmpty() },
+        steps = steps.map { it.trim() }.filter { it.isNotEmpty() },
+        notes = notes.trim(),
+        imagePath = imagePath
+    )
 
     /**
      * Updates recipe title and enforces character limit of up to 80 characters.
@@ -257,9 +283,12 @@ class AddRecipeViewModel @Inject constructor(
     }
 
     /**
-     * Loads existing recipe into editor for editing.
+     * Loads existing recipe into editor for editing. Repeated calls for the same recipe are ignored:
+     * the screen calls this again after rotation, and reloading would overwrite unsaved edits.
      */
     fun loadRecipe(recipeId: Long) {
+        if (requestedRecipeId == recipeId) return
+        requestedRecipeId = recipeId
         viewModelScope.launch {
             repository.getRecipeById(recipeId).firstOrNull()?.let { details ->
                 val recipe = details.recipe
@@ -301,9 +330,13 @@ class AddRecipeViewModel @Inject constructor(
                         ingredients = ingList,
                         steps = stepList,
                         notes = recipe.notes.orEmpty(),
-                        imagePath = recipe.imgPath
+                        imagePath = recipe.imgPath,
+                        isDraft = recipe.isDraft
                     )
                 }
+                originalMealType = loadedMealType
+                originalCategory = loadedCategory
+                originalForm = _uiState.value.formContent()
             }
         }
     }
@@ -374,6 +407,12 @@ class AddRecipeViewModel @Inject constructor(
                         )
                     }
 
+                // The editor shows only the meal type and category, so carry over all other tags
+                val otherTags = existingDetails?.tags.orEmpty().filter { tag ->
+                    !tag.name.equals(originalMealType, ignoreCase = true) &&
+                        !tag.name.equals(originalCategory, ignoreCase = true)
+                }
+
                 val tagsList = buildList {
                     if (current.mealType.isNotBlank()) {
                         add(Tag(name = current.mealType.trim()))
@@ -381,7 +420,8 @@ class AddRecipeViewModel @Inject constructor(
                     if (current.category.isNotBlank() && !current.category.equals(current.mealType, ignoreCase = true)) {
                         add(Tag(name = current.category.trim()))
                     }
-                }
+                    addAll(otherTags)
+                }.distinctBy { it.name.lowercase() }
 
                 if (current.editingRecipeId != null && current.editingRecipeId > 0L) {
                     repository.updateFullRecipe(

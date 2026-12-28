@@ -666,6 +666,14 @@ private fun ShowcasePolaroidCard(
                 } else {
                     RecipePlaceholder(category = recipe.category)
                 }
+
+                if (recipe.isDraft) {
+                    DraftBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(6.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -763,6 +771,14 @@ private fun RecipeGridCard(
                     RecipePlaceholder(category = recipe.category)
                 }
 
+                if (recipe.isDraft) {
+                    DraftBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(6.dp)
+                    )
+                }
+
                 // Bookmark toggle on top-right
                 IconButton(
                     onClick = { onToggleFavorite(!recipe.isFavorite) },
@@ -849,6 +865,23 @@ private fun RecipeGridCard(
                 .size(44.dp, 14.dp)
         )
     }
+}
+
+/**
+ * Marks a recipe that was saved as a draft.
+ */
+@Composable
+private fun DraftBadge(modifier: Modifier = Modifier) {
+    Text(
+        text = "Черновик",
+        fontFamily = HandwrittenFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        color = Color.White,
+        modifier = modifier
+            .background(Terracotta, CategoryBadgeShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    )
 }
 
 /**

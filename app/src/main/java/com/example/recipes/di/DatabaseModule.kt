@@ -6,6 +6,8 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.recipes.data.local.AppDatabase
 import com.example.recipes.data.local.DatabaseSeeder
+import com.example.recipes.data.local.MIGRATION_1_2
+import com.example.recipes.data.local.MIGRATION_2_3
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
 import com.example.recipes.data.repository.RecipeRepository
@@ -39,13 +41,6 @@ object DatabaseModule {
                     DatabaseSeeder.seed(database.recipeDao())
                 }
             }
-
-            override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
-                super.onDestructiveMigration(db)
-                CoroutineScope(Dispatchers.IO).launch {
-                    DatabaseSeeder.seed(database.recipeDao())
-                }
-            }
         }
 
         database = Room.databaseBuilder(
@@ -53,7 +48,8 @@ object DatabaseModule {
             AppDatabase::class.java,
             "recipe_book_db"
         )
-            .fallbackToDestructiveMigration()
+            // No destructive fallback: a missing migration must fail in development, not erase user recipes
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .addCallback(callback)
             .build()
 

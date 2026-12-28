@@ -14,6 +14,7 @@ data class AddRecipeUiState(
     val steps: List<String> = emptyList(),
     val notes: String = "",
     val imagePath: String? = null,
+    val isDraft: Boolean = false,
     val isSaving: Boolean = false,
     val isSuccess: Boolean = false,
     val isDeleted: Boolean = false

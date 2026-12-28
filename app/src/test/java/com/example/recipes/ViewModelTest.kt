@@ -391,6 +391,86 @@ class ViewModelTest {
     }
 
     @Test
+    fun testReloadingSameRecipeKeepsUnsavedEdits() = runTest {
+        fakeRecipeDao.addSample(createSampleRecipe(id = 78L, title = "Original"))
+        val addViewModel = AddRecipeViewModel(repository)
+        addViewModel.loadRecipe(78L)
+        addViewModel.updateTitle("Edited")
+
+        // The screen calls loadRecipe again after rotation
+        addViewModel.loadRecipe(78L)
+
+        assertEquals("Edited", addViewModel.uiState.value.title)
+    }
+
+    @Test
+    fun testEditingKeepsTagsNotShownInEditor() = runTest {
+        fakeRecipeDao.addSample(
+            createSampleRecipe(
+                id = 79L,
+                title = "Pasta",
+                category = "Паста",
+                tags = listOf(Tag(1L, "Итальянская"), Tag(2L, "Паста"), Tag(3L, "Обед"))
+            )
+        )
+        val addViewModel = AddRecipeViewModel(repository)
+        addViewModel.loadRecipe(79L)
+        addViewModel.selectMealType("Ужин")
+        addViewModel.selectCategory("Горячее")
+        addViewModel.saveRecipe()
+
+        val saved = fakeRecipeDao.getAllFull().single()
+        assertEquals(setOf("Ужин", "Горячее", "Итальянская"), saved.tags.map { it.name }.toSet())
+        assertEquals(3, saved.tags.size)
+    }
+
+    @Test
+    fun testUnsavedChangesInNewRecipe() {
+        val addViewModel = AddRecipeViewModel(repository)
+        fun hasChanges() = addViewModel.hasUnsavedChanges(addViewModel.uiState.value)
+        assertFalse(hasChanges())
+
+        // An empty line has nothing to lose
+        addViewModel.addIngredientLine()
+        assertFalse(hasChanges())
+
+        addViewModel.updateIngredient(0, "Flour")
+        assertTrue(hasChanges())
+    }
+
+    @Test
+    fun testUnsavedChangesInExistingRecipe() = runTest {
+        fakeRecipeDao.addSample(createSampleRecipe(id = 80L, title = "Original"))
+        val addViewModel = AddRecipeViewModel(repository)
+        addViewModel.loadRecipe(80L)
+        assertFalse(addViewModel.hasUnsavedChanges(addViewModel.uiState.value))
+
+        addViewModel.updateTitle("Edited")
+        assertTrue(addViewModel.hasUnsavedChanges(addViewModel.uiState.value))
+
+        addViewModel.updateTitle("Original")
+        assertFalse(addViewModel.hasUnsavedChanges(addViewModel.uiState.value))
+    }
+
+    @Test
+    fun testDraftIsSavedAndThenPublished() = runTest {
+        val newRecipe = AddRecipeViewModel(repository)
+        newRecipe.updateNotes("Ask grandma")
+        newRecipe.saveRecipe(isDraft = true)
+
+        val draft = fakeRecipeDao.getAllFull().single().recipe
+        assertTrue(draft.isDraft)
+        assertEquals("Черновик", draft.title)
+
+        val editDraft = AddRecipeViewModel(repository)
+        editDraft.loadRecipe(draft.rid)
+        assertTrue(editDraft.uiState.value.isDraft)
+        editDraft.saveRecipe()
+
+        assertFalse(fakeRecipeDao.getAllFull().single().recipe.isDraft)
+    }
+
+    @Test
     fun testDeleteRecipeInEditMode() = runTest {
         val sample = createSampleRecipe(
             id = 88L,

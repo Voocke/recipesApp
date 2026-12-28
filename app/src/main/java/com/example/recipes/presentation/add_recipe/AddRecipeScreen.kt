@@ -1,5 +1,6 @@
 package com.example.recipes.presentation.add_recipe
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -105,6 +106,19 @@ fun AddRecipeScreen(
     val focusManager = LocalFocusManager.current
     var showAddCategoryDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirmationDialog by rememberSaveable { mutableStateOf(false) }
+    var showUnsavedChangesDialog by rememberSaveable { mutableStateOf(false) }
+
+    val isFinished = uiState.isSuccess || uiState.isDeleted
+    val hasUnsavedChanges = !isFinished && viewModel.hasUnsavedChanges(uiState)
+    fun handleBack() {
+        when {
+            // Leaving now would cancel the save
+            uiState.isSaving -> Unit
+            hasUnsavedChanges -> showUnsavedChangesDialog = true
+            else -> onNavigateBack()
+        }
+    }
+    BackHandler(enabled = uiState.isSaving || hasUnsavedChanges) { handleBack() }
 
     LaunchedEffect(recipeId) {
         if (recipeId != null && recipeId > 0L) {
@@ -147,7 +161,7 @@ fun AddRecipeScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = { handleBack() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Назад",
@@ -733,7 +747,7 @@ fun AddRecipeScreen(
                 Text(
                     text = when {
                         uiState.isSaving -> "Сохранение..."
-                        uiState.editingRecipeId != null -> "Сохранить изменения"
+                        uiState.editingRecipeId != null && !uiState.isDraft -> "Сохранить изменения"
                         else -> "Сохранить рецепт"
                     },
                     fontFamily = HandwrittenFamily,
@@ -775,6 +789,85 @@ fun AddRecipeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    if (showUnsavedChangesDialog) {
+        val savesAsDraft = uiState.editingRecipeId == null || uiState.isDraft
+
+        AlertDialog(
+            onDismissRequest = { showUnsavedChangesDialog = false },
+            title = {
+                Text(
+                    text = "Сохранить изменения?",
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    color = InkDark
+                )
+            },
+            text = {
+                Text(
+                    text = if (savesAsDraft) {
+                        "Рецепт ещё не сохранён. Можно оставить его как черновик и дописать позже."
+                    } else {
+                        "Вы изменили рецепт, но не сохранили изменения."
+                    },
+                    fontFamily = HandwrittenFamily,
+                    fontSize = 18.sp,
+                    lineHeight = 22.sp,
+                    color = InkDark
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showUnsavedChangesDialog = false
+                        viewModel.saveRecipe(isDraft = savesAsDraft)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Terracotta,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = if (savesAsDraft) "В черновик" else "Сохранить",
+                        fontFamily = HandwrittenFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showUnsavedChangesDialog = false
+                        onNavigateBack()
+                    }
+                ) {
+                    Text(
+                        text = "Не сохранять",
+                        fontFamily = HandwrittenFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        color = Terracotta
+                    )
+                }
+                TextButton(
+                    onClick = { showUnsavedChangesDialog = false }
+                ) {
+                    Text(
+                        text = "Отмена",
+                        fontFamily = HandwrittenFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        color = InkWashed
+                    )
+                }
+            },
+            containerColor = PaperCream,
+            shape = RoundedCornerShape(16.dp)
+        )
     }
 
     if (showDeleteConfirmationDialog) {

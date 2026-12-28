@@ -54,6 +54,7 @@ class JsonRecipeBackupService @Inject constructor(
                     put("notes", item.recipe.notes)
                 }
                 put("isFavorite", item.recipe.isFavorite)
+                put("isDraft", item.recipe.isDraft)
 
                 // Ingredients
                 val ingredientsArray = JSONArray()
@@ -137,7 +138,7 @@ class JsonRecipeBackupService @Inject constructor(
                 category = category,
                 source = source,
                 notes = notes,
-                isDraft = false,
+                isDraft = obj.optBoolean("isDraft", false),
                 isFavorite = isFavorite,
                 createdAt = currentTime - (i * 1000L),
                 lastViewedAt = null
