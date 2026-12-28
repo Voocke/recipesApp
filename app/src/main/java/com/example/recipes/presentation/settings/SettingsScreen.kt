@@ -87,21 +87,19 @@ fun SettingsScreen(
         }
     }
 
-    // Launcher for exporting recipes to a JSON file
     val createDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
+        contract = ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
         if (uri != null) {
             viewModel.exportToFile(contentResolver, uri)
         }
     }
 
-    // Launcher for selecting a JSON file to import
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            viewModel.importFromFile(contentResolver, uri)
+            viewModel.importFromFile(uri)
         }
     }
 
@@ -181,10 +179,10 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 1: JSON Export & Import
+            // Section 1: files with recipes
             item {
                 Text(
-                    text = "Экспорт и импорт рецептов",
+                    text = "Файл с рецептами",
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
@@ -200,7 +198,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Экспорт данных (JSON)",
+                        text = "Сохранить все рецепты",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
@@ -208,7 +206,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Выгрузите все рецепты, ингредиенты и шаги в стандартный файл JSON для резервной копии или переноса на другое устройство.",
+                        text = "Рецепты и фото попадут в один файл. Его можно хранить как копию, перенести на другой телефон или отправить.",
                         fontFamily = HandwrittenFamily,
                         fontSize = 16.sp,
                         color = InkWashed
@@ -227,7 +225,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                                createDocumentLauncher.launch("recipes_backup_$dateStr.json")
+                                createDocumentLauncher.launch("recipes_$dateStr.zip")
                             }
                         )
 
@@ -252,7 +250,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Импорт данных (JSON)",
+                        text = "Загрузить рецепты",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
@@ -260,7 +258,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Загрузите рецепты из JSON-файла. Поддерживается файл бэкапа со всеми ингредиентами, шагами и категориями.",
+                        text = "Рецепты из файла добавятся к вашим. Старые копии в формате JSON тоже подходят.",
                         fontFamily = HandwrittenFamily,
                         fontSize = 16.sp,
                         color = InkWashed
@@ -268,13 +266,13 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     CraftActionButton(
-                        text = "Выбрать JSON-файл для импорта",
+                        text = "Выбрать файл",
                         icon = Icons.Default.Upload,
                         containerColor = accentColor,
                         contentColor = Color.White,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
-                            openDocumentLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                            openDocumentLauncher.launch(arrayOf("*/*"))
                         }
                     )
                 }

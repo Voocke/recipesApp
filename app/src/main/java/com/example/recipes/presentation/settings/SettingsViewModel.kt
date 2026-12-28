@@ -2,13 +2,14 @@ package com.example.recipes.presentation.settings
 
 import android.content.ContentResolver
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipes.data.repository.RecipeRepository
-import com.example.recipes.data.sync.RecipeBackupService
+import com.example.recipes.data.sync.RecipeArchive
+import com.example.recipes.data.sync.RecipeSharing
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,12 +18,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: RecipeRepository,
-    private val backupService: RecipeBackupService
+    private val archive: RecipeArchive,
+    private val sharing: RecipeSharing
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(false)
@@ -52,84 +55,36 @@ class SettingsViewModel @Inject constructor(
         _isError.value = false
     }
 
-    /**
-     * Exports recipes to the selected file URI via ContentResolver.
-     */
-    fun exportToFile(contentResolver: ContentResolver, uri: Uri) {
+    /** Saves all recipes with photos to the file that the user has chosen. */
+    fun exportToFile(contentResolver: ContentResolver, uri: Uri) = runTask("Не получилось сохранить") {
+        withContext(Dispatchers.IO) {
+            val output = contentResolver.openOutputStream(uri) ?: throw IOException("файл не открывается")
+            output.use { archive.write(repository.getAllFullRecipes(), it) }
+        }
+        "Рецепты сохранены в файл"
+    }
+
+    fun importFromFile(uri: Uri) = runTask("Не получилось загрузить") {
+        "Добавлено рецептов: ${archive.import(archive.fetch(uri))}"
+    }
+
+    fun shareRecipes(context: Context) = runTask("Не получилось создать файл") {
+        context.startActivity(sharing.shareFile(repository.getAllFullRecipes(), "Книга рецептов"))
+        null
+    }
+
+    /** Shows progress while [task] runs, then the message it returns. */
+    private fun runTask(errorTitle: String, task: suspend () -> String?) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val json = withContext(Dispatchers.IO) {
-                    backupService.exportRecipesToJson()
-                }
-                withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.use { outputStream ->
-                        outputStream.write(json.toByteArray(Charsets.UTF_8))
-                    } ?: throw IllegalStateException("Не удалось открыть файл для записи")
-                }
+                _message.value = task()
                 _isError.value = false
-                _message.value = "Рецепты успешно экспортированы в JSON!"
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _isError.value = true
-                _message.value = "Ошибка при экспорте: ${e.localizedMessage ?: "неизвестная ошибка"}"
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
-
-    /**
-     * Imports recipes from a chosen file URI.
-     */
-    fun importFromFile(contentResolver: ContentResolver, uri: Uri) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val jsonString = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: throw IllegalStateException("Не удалось прочитать выбранный файл")
-                }
-                val result = withContext(Dispatchers.IO) {
-                    backupService.importRecipesFromJson(jsonString)
-                }
-                if (result.isSuccess) {
-                    val count = result.getOrNull() ?: 0
-                    _isError.value = false
-                    _message.value = "Успешно импортировано рецептов: $count"
-                } else {
-                    _isError.value = true
-                    _message.value = "Ошибка импорта: ${result.exceptionOrNull()?.localizedMessage ?: "неверный формат JSON"}"
-                }
-            } catch (e: Exception) {
-                _isError.value = true
-                _message.value = "Ошибка при чтении файла: ${e.localizedMessage ?: "неизвестная ошибка"}"
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
-
-    /**
-     * Shares JSON recipes through Android Share sheet.
-     */
-    fun shareRecipes(context: Context) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val json = withContext(Dispatchers.IO) {
-                    backupService.exportRecipesToJson()
-                }
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Резервная копия рецептов JSON")
-                    putExtra(Intent.EXTRA_TEXT, json)
-                }
-                val chooser = Intent.createChooser(intent, "Поделиться рецептами (JSON)")
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(chooser)
-            } catch (e: Exception) {
-                _isError.value = true
-                _message.value = "Ошибка при создании экспорта: ${e.localizedMessage}"
+                _message.value = "$errorTitle: ${e.localizedMessage ?: "неизвестная ошибка"}"
             } finally {
                 _isLoading.value = false
             }

@@ -5,31 +5,13 @@ import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
 import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
-import com.example.recipes.data.repository.RecipeRepository
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class JsonRecipeBackupService @Inject constructor(
-    private val repository: RecipeRepository
-) : RecipeBackupService {
-
-    override suspend fun exportRecipesToJson(): String {
-        val recipes = repository.getAllFullRecipes()
-        return serializeRecipesToJson(recipes)
-    }
-
-    override suspend fun importRecipesFromJson(jsonString: String): Result<Int> {
-        return runCatching {
-            val recipes = parseRecipesFromJson(jsonString)
-            if (recipes.isNotEmpty()) {
-                repository.insertFullRecipes(recipes)
-            }
-            recipes.size
-        }
-    }
+class JsonRecipeBackupService @Inject constructor() : RecipeBackupService {
 
     override fun serializeRecipesToJson(recipes: List<RecipeFullDetails>): String {
         val rootArray = JSONArray()

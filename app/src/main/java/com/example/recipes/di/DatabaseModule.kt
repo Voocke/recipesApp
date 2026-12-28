@@ -12,7 +12,6 @@ import com.example.recipes.data.local.MIGRATION_3_4
 import com.example.recipes.data.local.MIGRATION_4_5
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
-import com.example.recipes.data.repository.RecipeRepository
 import com.example.recipes.data.sync.JsonRecipeBackupService
 import com.example.recipes.data.sync.RecipeBackupService
 import dagger.Module
@@ -72,7 +71,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideRecipeBackupService(repository: RecipeRepository): RecipeBackupService {
-        return JsonRecipeBackupService(repository)
+    fun provideRecipeBackupService(): RecipeBackupService {
+        return JsonRecipeBackupService()
     }
 }
