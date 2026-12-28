@@ -56,7 +56,7 @@ fun ShareSheet(
         ShareOption(
             icon = Icons.AutoMirrored.Outlined.MenuBook,
             title = "Файл для приложения",
-            description = "Откроется в «Книге рецептов», и рецепт добавится туда целиком",
+            description = "Откроется в RecipesBook, и рецепт добавится туда целиком",
             onClick = onShareFile
         )
         Spacer(modifier = Modifier.height(24.dp))
