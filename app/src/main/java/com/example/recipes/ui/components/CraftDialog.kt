@@ -23,7 +23,7 @@ import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.ScriptBody
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 /**
  * Dialog in the craft style. The cross next to the title dismisses it.
@@ -72,7 +72,7 @@ fun CraftDialog(
                 onClick = onConfirm,
                 enabled = confirmEnabled,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Terracotta,
+                    containerColor = accentColor,
                     contentColor = Color.White
                 ),
                 shape = RoundedCornerShape(12.dp)
@@ -83,7 +83,7 @@ fun CraftDialog(
         dismissButton = {
             if (discardText != null) {
                 TextButton(onClick = onDiscard) {
-                    Text(text = discardText, style = ScriptLabel, color = Terracotta)
+                    Text(text = discardText, style = ScriptLabel, color = accentColor)
                 }
             }
         },

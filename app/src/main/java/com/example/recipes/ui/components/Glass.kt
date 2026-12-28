@@ -3,6 +3,7 @@ package com.example.recipes.ui.components
 import android.os.Build
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -19,7 +20,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -32,12 +33,20 @@ import dev.chrisbanes.haze.hazeSource
  * @param frostedAlpha Density of the frosted glass, enough for its text over any photo.
  * @param liquidAlpha Lowest density of the liquid glass, which gets denser by itself where needed.
  */
-enum class GlassTint(val color: Color, val frostedAlpha: Float, val liquidAlpha: Float) {
+enum class GlassTint(val frostedAlpha: Float, val liquidAlpha: Float) {
     /** For dark text and icons. */
-    PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
+    PAPER(frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
     /** For a white icon of the main action. */
-    ACCENT(Terracotta, frostedAlpha = 0.75f, liquidAlpha = 0.7f)
+    ACCENT(frostedAlpha = 0.75f, liquidAlpha = 0.7f);
+
+    val color: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = when (this) {
+            PAPER -> PaperCream
+            ACCENT -> accentColor
+        }
 }
 
 /** Connects glass with the content behind it. */
@@ -84,17 +93,17 @@ fun Modifier.glass(
     } else {
         this
             .clip(shape)
-            .hazeEffect(state = state.hazeState, style = frostedStyle(tint))
+            .hazeEffect(state = state.hazeState, style = frostedStyle(tint.color, tint.frostedAlpha))
             .border(1.5.dp, FrostedEdge, shape)
     }
 
-private fun frostedStyle(tint: GlassTint) = HazeStyle(
+private fun frostedStyle(color: Color, alpha: Float) = HazeStyle(
     backgroundColor = PaperCream,
-    tint = HazeTint(tint.color.copy(alpha = tint.frostedAlpha)),
+    tint = HazeTint(color.copy(alpha = alpha)),
     blurRadius = 20.dp,
     noiseFactor = 0.05f,
     // Without blur the text needs a denser background
-    fallbackTint = HazeTint(tint.color.copy(alpha = 0.92f))
+    fallbackTint = HazeTint(color.copy(alpha = 0.92f))
 )
 
 /** Light edge at the top that fades down, like light on the rim of glass. */

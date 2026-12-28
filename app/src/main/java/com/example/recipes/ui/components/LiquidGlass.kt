@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
@@ -41,6 +42,7 @@ private val RimWidth = 1.2.dp
 internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTint): Modifier {
     val lensLayer = rememberGraphicsLayer()
     val lensShader = remember { RuntimeShader(LENS_SHADER) }
+    val tintColor = tint.color.copy(alpha = tint.liquidAlpha)
     var contentOffset by remember { mutableStateOf(Offset.Zero) }
 
     return this
@@ -52,7 +54,7 @@ internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTi
         }
         .clip(shape)
         .drawWithCache {
-            lensLayer.renderEffect = lensEffect(lensShader, shape, tint).asComposeRenderEffect()
+            lensLayer.renderEffect = lensEffect(lensShader, shape, tintColor).asComposeRenderEffect()
             onDrawBehind {
                 drawThroughLens(lensLayer, state.contentLayer, contentOffset)
             }
@@ -78,7 +80,7 @@ private fun DrawScope.drawThroughLens(
 private fun CacheDrawScope.lensEffect(
     shader: RuntimeShader,
     shape: Shape,
-    tint: GlassTint
+    tint: Color
 ): RenderEffect {
     val outline = shape.createOutline(size, layoutDirection, this)
     val cornerRadius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
@@ -89,7 +91,7 @@ private fun CacheDrawScope.lensEffect(
     shader.setFloatUniform("bevel", bevel)
     shader.setFloatUniform("rim", RimWidth.toPx())
     shader.setFloatUniform(
-        "tint", tint.color.red, tint.color.green, tint.color.blue, tint.liquidAlpha
+        "tint", tint.red, tint.green, tint.blue, tint.alpha
     )
 
     val blurRadius = BlurRadius.toPx()

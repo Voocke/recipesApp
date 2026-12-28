@@ -96,9 +96,8 @@ import com.example.recipes.ui.theme.HeadlineLarge
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.TitleMedium
-import com.example.recipes.ui.theme.getCategoryColor
+import com.example.recipes.ui.theme.accentColor
 
 fun formatDifficulty(difficulty: String): String = when (difficulty.lowercase().trim()) {
     "easy", "легко", "простой" -> "Легко"
@@ -216,12 +215,10 @@ fun RecipeDetailScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Terracotta)
+                CircularProgressIndicator(color = accentColor)
             }
         } else {
             val recipe = details.recipe
-            val cuisineName = details.tags.firstOrNull()?.name ?: recipe.category
-            val cuisineColor = getCategoryColor(cuisineName)
 
             // The photo is as large as fits: full width, cropped only if that makes it too tall or too low
             var photoRatio by rememberSaveable(recipe.imgPath) { mutableStateOf<Float?>(null) }
@@ -295,7 +292,7 @@ fun RecipeDetailScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.RestaurantMenu,
                                     contentDescription = null,
-                                    tint = cuisineColor.copy(alpha = 0.45f),
+                                    tint = accentColor.copy(alpha = 0.45f),
                                     modifier = Modifier.size(60.dp)
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -304,7 +301,7 @@ fun RecipeDetailScreen(
                                     fontFamily = HandwrittenFamily,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp,
-                                    color = cuisineColor.copy(alpha = 0.7f)
+                                    color = accentColor.copy(alpha = 0.7f)
                                 )
                             }
                         }
@@ -358,11 +355,10 @@ fun RecipeDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             badges.forEach { badgeText ->
-                                val badgeColor = getCategoryColor(badgeText)
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(badgeColor.copy(alpha = 0.15f))
+                                        .background(accentColor.copy(alpha = 0.1f))
                                         .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
@@ -370,7 +366,7 @@ fun RecipeDetailScreen(
                                         fontFamily = HandwrittenFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 15.sp,
-                                        color = badgeColor
+                                        color = accentColor
                                     )
                                 }
                             }
@@ -432,7 +428,7 @@ fun RecipeDetailScreen(
                                 .heightIn(min = 52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Terracotta,
+                                containerColor = accentColor,
                                 contentColor = Color.White
                             )
                         ) {
@@ -488,7 +484,7 @@ fun RecipeDetailScreen(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
-                                        .background(Terracotta),
+                                        .background(accentColor),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -588,7 +584,7 @@ private fun RecipeAction(icon: ImageVector, description: String, onClick: () -> 
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = Terracotta,
+            tint = accentColor,
             modifier = Modifier.size(30.dp)
         )
     }

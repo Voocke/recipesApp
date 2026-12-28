@@ -63,8 +63,8 @@ import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
-import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.TitleMedium
+import com.example.recipes.ui.theme.accentColor
 import kotlinx.coroutines.launch
 
 private val ActionShape = RoundedCornerShape(12.dp)
@@ -117,7 +117,7 @@ fun CookingScreen(
                 },
                 actions = {
                     TextButton(onClick = { showIngredients = true }) {
-                        Text(text = "Ингредиенты", style = ScriptLabel, color = Terracotta)
+                        Text(text = "Ингредиенты", style = ScriptLabel, color = accentColor)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = PaperCream)
@@ -144,7 +144,7 @@ fun CookingScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Terracotta)
+                CircularProgressIndicator(color = accentColor)
             }
         } else {
             Column(
@@ -194,7 +194,7 @@ private fun StepProgress(current: Int, total: Int) {
         LinearProgressIndicator(
             progress = { current.toFloat() / total },
             modifier = Modifier.fillMaxWidth(),
-            color = Terracotta,
+            color = accentColor,
             trackColor = DottedBorderColor
         )
     }
@@ -254,7 +254,7 @@ private fun StepNavigation(
                 .heightIn(min = 60.dp),
             shape = ActionShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = Terracotta,
+                containerColor = accentColor,
                 contentColor = Color.White
             )
         ) {

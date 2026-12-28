@@ -89,9 +89,9 @@ import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.GlassSwitch
 import com.example.recipes.ui.components.GlassTint
+import com.example.recipes.ui.components.PalettePicker
+import com.example.recipes.ui.components.SaturationButton
 import com.example.recipes.ui.components.ScotchTape
-import com.example.recipes.ui.components.TableclothPalette
-import com.example.recipes.ui.components.TableclothPicker
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.glassSource
@@ -103,9 +103,9 @@ import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
+import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.Terracotta
-import com.example.recipes.ui.theme.getCategoryColor
+import com.example.recipes.ui.theme.accentColor
 
 enum class ShowcaseSection {
     RECENTLY_OPENED,
@@ -157,7 +157,6 @@ fun HomeScreen(
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
     val chipWidth = rememberChipWidth(StandardCategories)
-    var tableclothPalette by rememberSaveable { mutableStateOf(TableclothPalette.TERRACOTTA) }
     val glassState = rememberGlassState()
     val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
@@ -234,7 +233,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .glassSource(glassState)
-                .tablecloth(tableclothPalette)
+                .tablecloth(LocalPaletteState.current)
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
             // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
             contentPadding = PaddingValues(
@@ -269,10 +268,7 @@ fun HomeScreen(
                             )
                         }
                     }
-                    TableclothPicker(
-                        selected = tableclothPalette,
-                        onSelect = { tableclothPalette = it }
-                    )
+                    PalettePicker()
                 }
             }
 
@@ -313,6 +309,8 @@ fun HomeScreen(
                                 }
                             }
                         )
+                        Spacer(modifier = Modifier.weight(1f))
+                        SaturationButton()
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -425,6 +423,7 @@ fun HomeScreen(
                         fontSize = 28.sp,
                         color = InkDark
                     )
+                    val strokeColor = accentColor
                     // Decorative hand-drawn stroke flourish cached once per measurement
                     Spacer(
                         modifier = Modifier
@@ -451,7 +450,7 @@ fun HomeScreen(
                                 onDrawBehind {
                                     drawPath(
                                         path = path,
-                                        color = Terracotta,
+                                        color = strokeColor,
                                         style = stroke
                                     )
                                 }
@@ -472,7 +471,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Outlined.RestaurantMenu,
                             contentDescription = null,
-                            tint = Terracotta.copy(alpha = 0.45f),
+                            tint = accentColor.copy(alpha = 0.45f),
                             modifier = Modifier.size(60.dp)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
@@ -512,7 +511,7 @@ fun HomeScreen(
                             Button(
                                 onClick = onAddRecipeClick,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Terracotta
+                                    containerColor = accentColor
                                 ),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -582,7 +581,7 @@ fun RecipeSearchBar(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Поиск",
-                tint = if (query.isNotBlank()) Terracotta else InkWashed
+                tint = if (query.isNotBlank()) accentColor else InkWashed
             )
         },
         trailingIcon = {
@@ -604,11 +603,11 @@ fun RecipeSearchBar(
         ),
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Terracotta,
+            focusedBorderColor = accentColor,
             unfocusedBorderColor = DottedBorderColor,
             focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White,
-            cursorColor = Terracotta
+            cursorColor = accentColor
         ),
         shape = RoundedCornerShape(16.dp)
     )
@@ -624,7 +623,7 @@ private fun ShowcaseTabButton(
     count: Int,
     onClick: () -> Unit
 ) {
-    val bgColor = if (isSelected) Terracotta else BakedMilk
+    val bgColor = if (isSelected) accentColor else BakedMilk
     val textColor = if (isSelected) Color.White else InkDark
     val borderModifier = if (isSelected) Modifier else Modifier.border(1.dp, DottedBorderColor, TabShape)
 
@@ -744,7 +743,6 @@ private fun RecipeGridCard(
     onToggleFavorite: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val categoryColor = remember(recipe.category) { getCategoryColor(recipe.category) }
     val formattedTime = remember(recipe.cookingTime) { formatCookingTime(recipe.cookingTime) }
 
     Box(
@@ -771,7 +769,7 @@ private fun RecipeGridCard(
                     Icon(
                         imageVector = Icons.Filled.Bookmark,
                         contentDescription = if (recipe.isFavorite) "Убрать из избранного" else "Добавить в избранное",
-                        tint = if (recipe.isFavorite) Terracotta else InkDark.copy(alpha = 0.45f)
+                        tint = if (recipe.isFavorite) accentColor else InkDark.copy(alpha = 0.45f)
                     )
                     Icon(
                         imageVector = Icons.Outlined.BookmarkBorder,
@@ -803,11 +801,11 @@ private fun RecipeGridCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Colored category badge
+                // Category badge
                 Box(
                     modifier = Modifier
                         .clip(CategoryBadgeShape)
-                        .background(categoryColor.copy(alpha = 0.15f))
+                        .background(accentColor.copy(alpha = 0.1f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -815,7 +813,7 @@ private fun RecipeGridCard(
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        color = categoryColor
+                        color = accentColor
                     )
                 }
 
@@ -917,7 +915,7 @@ private fun RecipePlaceholder(
     category: String,
     modifier: Modifier = Modifier
 ) {
-    val color = remember(category) { getCategoryColor(category) }
+    val color = accentColor
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,

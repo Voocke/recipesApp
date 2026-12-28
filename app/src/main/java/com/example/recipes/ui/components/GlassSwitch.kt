@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.ScriptLabel
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 /** Softer than the default 1500, so the thumb visibly slides. */
 private const val SLIDE_STIFFNESS = 600f
@@ -51,6 +51,7 @@ fun GlassSwitch(
         label = "thumbPosition"
     )
 
+    val thumbColor = accentColor
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -59,7 +60,7 @@ fun GlassSwitch(
             .drawBehind {
                 val thumbWidth = size.width / options.size
                 drawRoundRect(
-                    color = Terracotta,
+                    color = thumbColor,
                     topLeft = Offset(x = thumbWidth * thumbPosition, y = 0f),
                     size = Size(thumbWidth, size.height),
                     cornerRadius = CornerRadius(size.height / 2)

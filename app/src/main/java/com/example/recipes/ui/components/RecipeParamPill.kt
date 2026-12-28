@@ -32,7 +32,7 @@ import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 /**
  * Craft pill badge displaying a recipe parameter (e.g. cooking time, servings, difficulty).
@@ -41,7 +41,7 @@ import com.example.recipes.ui.theme.Terracotta
  * @param label The small descriptive caption (e.g. "Время", "Порции", "Сложность").
  * @param value The primary value (e.g. "25 мин", "4 порции", "Легко").
  * @param modifier Modifier for styling and layout.
- * @param iconTint Color tint applied to the icon (default Terracotta).
+ * @param iconTint Color tint applied to the icon (default is the accent color).
  * @param backgroundColor Background color of the pill (default BakedMilk).
  * @param borderColor Border stroke color (default DottedBorderColor).
  */
@@ -51,7 +51,7 @@ fun RecipeParamPill(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    iconTint: Color = Terracotta,
+    iconTint: Color = accentColor,
     backgroundColor: Color = BakedMilk,
     borderColor: Color = DottedBorderColor
 ) {
