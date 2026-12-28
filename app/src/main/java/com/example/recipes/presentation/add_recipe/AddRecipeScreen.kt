@@ -385,7 +385,7 @@ fun AddRecipeScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     MealTypeOptions.forEach { meal ->
                         CategoryChip(
@@ -430,7 +430,8 @@ fun AddRecipeScreen(
                 }
 
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                 ) {
                     item {

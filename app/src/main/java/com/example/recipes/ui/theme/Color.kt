@@ -12,16 +12,18 @@ val DottedBorderColor = Color(0xFFD4C9BC)
 val InkDark = Color(0xFF2C2523)
 val InkWashed = Color(0xFF7D7571)
 
-// Category Colors
+// Category colors. White text on each has a contrast of at least 4.5:1,
+// and hues are at least 15° apart in OKLCH, except for the sauce
 val CategoryDinner = Color(0xFFB85032)
-val CategorySoup = Color(0xFF7A9A7E)
-val CategoryBreakfast = Color(0xFF88A07A)
-val CategoryDessert = Color(0xFFC06C54)
+val CategorySoup = Color(0xFF4C735E)
+val CategoryBreakfast = Color(0xFF8D6813)
+val CategoryDessert = Color(0xFFA24A69)
 val CategoryLunch = Color(0xFF6B5B52)
-val CategorySalad = Color(0xFF628B67)
-val CategorySnack = Color(0xFFD4813B)
-val CategoryDrink = Color(0xFF5B8296)
-val CategoryHot = Color(0xFFB85032)
+val CategorySalad = Color(0xFF4B723E)
+val CategorySnack = Color(0xFFAB5D1D)
+val CategoryDrink = Color(0xFF437085)
+val CategoryHot = Color(0xFF9D333D)
+val CategoryPasta = Color(0xFF6E6C2D)
 val CategorySauce = Color(0xFFA65B48)
 
 // Supplementary Craft Colors
@@ -47,7 +49,7 @@ fun getCategoryColor(category: String): Color {
         "breakfast", "завтрак", "завтраки" -> CategoryBreakfast
         "dessert", "десерт", "десерты", "baking", "выпечка" -> CategoryDessert
         "lunch", "обед" -> CategoryLunch
-        "pasta", "паста" -> CategoryDinner
+        "pasta", "паста" -> CategoryPasta
         "salad", "салат", "салаты" -> CategorySalad
         "snack", "appetizer", "закуска", "закуски" -> CategorySnack
         "drink", "beverage", "напиток", "напитки" -> CategoryDrink

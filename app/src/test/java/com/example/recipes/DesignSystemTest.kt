@@ -8,6 +8,7 @@ import com.example.recipes.ui.theme.CategoryBreakfast
 import com.example.recipes.ui.theme.CategoryDessert
 import com.example.recipes.ui.theme.CategoryDinner
 import com.example.recipes.ui.theme.CategoryLunch
+import com.example.recipes.ui.theme.CategoryPasta
 import com.example.recipes.ui.theme.CategorySoup
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
@@ -36,9 +37,9 @@ class DesignSystemTest {
 
         // Categories
         assertEquals(Color(0xFFB85032), CategoryDinner)
-        assertEquals(Color(0xFF7A9A7E), CategorySoup)
-        assertEquals(Color(0xFF88A07A), CategoryBreakfast)
-        assertEquals(Color(0xFFC06C54), CategoryDessert)
+        assertEquals(Color(0xFF4C735E), CategorySoup)
+        assertEquals(Color(0xFF8D6813), CategoryBreakfast)
+        assertEquals(Color(0xFFA24A69), CategoryDessert)
         assertEquals(Color(0xFF6B5B52), CategoryLunch)
 
         // Scotch tape ivory (#EFECE1 with alpha 0.75)
@@ -59,7 +60,7 @@ class DesignSystemTest {
         assertEquals(CategoryDessert, getCategoryColor("выпечка"))
         assertEquals(CategoryLunch, getCategoryColor("Lunch"))
         assertEquals(CategoryLunch, getCategoryColor("обед"))
-        assertEquals(CategoryDinner, getCategoryColor("паста"))
+        assertEquals(CategoryPasta, getCategoryColor("паста"))
     }
 
     @Test

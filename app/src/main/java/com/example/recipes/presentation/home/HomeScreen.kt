@@ -379,8 +379,9 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .height(46.dp)
                         .padding(top = 2.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    // Chips have 4 dp of their own around them for the selection ring
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items(
                         items = categoriesList,
