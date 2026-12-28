@@ -24,6 +24,9 @@ enum class GlassTint(val color: Color, val alpha: Float) {
     /** For dark text and icons over any photo. */
     PAPER(PaperCream, 0.6f),
 
+    /** For a list of options over recipes. */
+    MENU(PaperCream, 0.7f),
+
     /** For a white icon of the main action. */
     ACCENT(accentColor, 0.7f)
 }

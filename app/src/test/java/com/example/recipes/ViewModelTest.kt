@@ -91,12 +91,14 @@ class ViewModelTest {
         assertEquals(1, state.favorites.size)
         assertEquals(2, state.recentlyAdded.size)
         assertNull(state.selectedCategory)
+        assertEquals(listOf("Супы", "Паста"), state.categories)
         assertFalse(state.isLoading)
 
         // Select category "Soup"
         homeViewModel.onCategorySelected("Soup")
         val filteredState = homeViewModel.uiState.value
         assertEquals("Soup", filteredState.selectedCategory)
+        assertEquals(state.categories, filteredState.categories)
         assertEquals(1, filteredState.recentlyAdded.size)
         assertEquals("Gazpacho", filteredState.recentlyAdded.first().recipe.title)
         assertEquals(1, filteredState.recentlyOpened.size)

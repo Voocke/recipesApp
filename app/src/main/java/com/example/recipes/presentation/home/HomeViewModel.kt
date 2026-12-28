@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.repository.RecipeRepository
 import com.example.recipes.domain.matchesSearch
+import com.example.recipes.presentation.add_recipe.StandardCategories
+import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +38,7 @@ class HomeViewModel @Inject constructor(
             recentlyOpenedInCategory = foundOpened.filter { it.isInCategory(category) },
             favorites = favs.filter { it.matchesSearch(query) },
             recentlyAdded = added.filter { it.isInCategory(category) && it.matchesSearch(query) },
+            categories = added.categoryNames(selectedCategory = category),
             selectedCategory = category,
             searchQuery = query,
             isLoading = false
@@ -75,7 +78,18 @@ class HomeViewModel @Inject constructor(
     }
 }
 
+private val RecipeFullDetails.categoryNames: List<String>
+    get() = (listOf(recipe.category) + tags.map { it.name })
+        .filter { it.isNotBlank() }
+        .map(::translateCategoryToRussian)
+
 private fun RecipeFullDetails.isInCategory(category: String?): Boolean =
     category.isNullOrBlank() ||
-        recipe.category.equals(category, ignoreCase = true) ||
-        tags.any { it.name.equals(category, ignoreCase = true) }
+        categoryNames.any { it.equals(translateCategoryToRussian(category), ignoreCase = true) }
+
+/** Standard categories in their usual order, then the user's own. The selected one stays even without recipes. */
+private fun List<RecipeFullDetails>.categoryNames(selectedCategory: String?): List<String> {
+    val names = flatMap { it.categoryNames } + listOfNotNull(selectedCategory).map(::translateCategoryToRussian)
+    val (standard, own) = names.distinctBy { it.lowercase() }.partition { it in StandardCategories }
+    return standard.sortedBy { StandardCategories.indexOf(it) } + own.sorted()
+}
