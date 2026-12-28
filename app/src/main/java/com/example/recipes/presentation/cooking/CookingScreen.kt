@@ -55,11 +55,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.recipes.domain.IngredientLine
 import com.example.recipes.presentation.detail.formatServings
+import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.components.withBoldQuantity
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.CookingStep
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
+import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
@@ -141,6 +143,7 @@ fun CookingScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .tablecloth(LocalPaletteState.current.value)
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
@@ -150,6 +153,7 @@ fun CookingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .tablecloth(LocalPaletteState.current.value)
                     .padding(paddingValues)
             ) {
                 StepProgress(current = pagerState.currentPage + 1, total = uiState.steps.size)
