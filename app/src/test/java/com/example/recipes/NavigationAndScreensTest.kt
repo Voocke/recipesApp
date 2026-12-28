@@ -3,6 +3,7 @@ package com.example.recipes
 import com.example.recipes.navigation.Screen
 import com.example.recipes.presentation.home.formatCookingTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NavigationAndScreensTest {
@@ -42,8 +43,8 @@ class NavigationAndScreensTest {
 
     @Test
     fun testFormatCookingTime() {
-        assertEquals("15 мин", formatCookingTime(0))
-        assertEquals("15 мин", formatCookingTime(-5))
+        assertNull(formatCookingTime(0))
+        assertNull(formatCookingTime(-5))
         assertEquals("20 мин", formatCookingTime(20))
         assertEquals("45 мин", formatCookingTime(45))
         assertEquals("1 ч", formatCookingTime(60))

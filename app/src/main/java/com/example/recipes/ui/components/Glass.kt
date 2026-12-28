@@ -43,8 +43,8 @@ enum class GlassTint(
     /** For dark text and icons. */
     PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
-    /** For a list of options over recipes. A large glass looks thicker, so it blurs more. */
-    MENU(PaperCream, frostedAlpha = 0.7f, liquidAlpha = 0.5f, liquidBlur = 14.dp),
+    /** For a list of options over recipes. Dense and blurred more, so that bright photos don't color it. */
+    MENU(PaperCream, frostedAlpha = 0.88f, liquidAlpha = 0.75f, liquidBlur = 14.dp),
 
     /** For a white icon of the main action. */
     ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f)

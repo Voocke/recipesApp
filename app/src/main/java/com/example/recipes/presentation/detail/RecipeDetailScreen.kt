@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -89,6 +91,7 @@ import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.glassSource
 import com.example.recipes.ui.components.rememberGlassState
+import com.example.recipes.ui.components.statusBarScrim
 import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
@@ -126,6 +129,7 @@ private const val MAX_PHOTO_SCREEN_SHARE = 0.7f
 /** In dp. Keeps a panorama tall enough for the buttons over it. */
 private const val MIN_PHOTO_HEIGHT = 160f
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeDetailScreen(
     recipeId: Long,
@@ -249,13 +253,14 @@ fun RecipeDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .statusBarScrim(isVisible = !isPhotoUnderStatusBar)
                     .tablecloth()
                     // No padding at the top: the photo goes under the transparent status bar
                     .padding(bottom = paddingValues.calculateBottomPadding())
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
                     .verticalScroll(scrollState)
             ) {
-                // 1. Header: Dish photo with custom WavyCutShape and glass buttons
+                // 1. Header: Dish photo with custom WavyCutShape and a glass back button
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -317,13 +322,6 @@ fun RecipeDetailScreen(
                         glassState = photoGlassState,
                         modifier = Modifier.align(Alignment.TopStart)
                     )
-                    PhotoButton(
-                        icon = Icons.Outlined.Edit,
-                        description = "Редактировать рецепт",
-                        onClick = onEditRecipe,
-                        glassState = photoGlassState,
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -353,22 +351,24 @@ fun RecipeDetailScreen(
                     }
 
                     if (badges.isNotEmpty()) {
-                        Row(
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             badges.forEach { badgeText ->
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(accentColor.copy(alpha = 0.1f))
+                                        // Opaque, because the tablecloth makes the text hard to read
+                                        .background(PaperCream)
+                                        .border(1.dp, DottedBorderColor, RoundedCornerShape(8.dp))
                                         .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = badgeText,
                                         fontFamily = HandwrittenFamily,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         color = accentColor
                                     )
                                 }
@@ -401,12 +401,14 @@ fun RecipeDetailScreen(
                             .padding(top = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        RecipeParamPill(
-                            icon = Icons.Outlined.Timer,
-                            label = "Время",
-                            value = formatCookingTime(recipe.cookingTime),
-                            modifier = Modifier.weight(1f)
-                        )
+                        formatCookingTime(recipe.cookingTime)?.let { cookingTime ->
+                            RecipeParamPill(
+                                icon = Icons.Outlined.Timer,
+                                label = "Время",
+                                value = cookingTime,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
 
                         RecipeParamPill(
                             icon = Icons.Outlined.People,
@@ -495,7 +497,7 @@ fun RecipeDetailScreen(
                                         color = Color.White,
                                         fontFamily = HandwrittenFamily,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp
+                                        fontSize = 16.sp
                                     )
                                 }
 
@@ -505,7 +507,9 @@ fun RecipeDetailScreen(
                                     text = step.instruction,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = InkDark,
-                                    lineHeight = 22.sp
+                                    lineHeight = 22.sp,
+                                    // Puts the first line at the center of the number
+                                    modifier = Modifier.padding(top = 3.dp)
                                 )
                             }
                         }

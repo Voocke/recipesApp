@@ -1,6 +1,7 @@
 package com.example.recipes
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.WavyCutShape
@@ -12,6 +13,7 @@ import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.ScotchTapeIvory
 import com.example.recipes.ui.theme.StickerYellow
+import com.example.recipes.ui.theme.TableclothStripe
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.accentColor
 import org.junit.Assert.assertEquals
@@ -29,7 +31,7 @@ class DesignSystemTest {
         assertEquals(Color(0xFFFEF7CD), StickerYellow)
         assertEquals(Color(0xFFD4C9BC), DottedBorderColor)
         assertEquals(Color(0xFF2C2523), InkDark)
-        assertEquals(Color(0xFF7D7571), InkWashed)
+        assertEquals(Color(0xFF665F5B), InkWashed)
 
         // Scotch tape ivory (#EFECE1 with alpha 0.75)
         assertEquals(Color(0xBFEFECE1), ScotchTapeIvory)
@@ -39,6 +41,17 @@ class DesignSystemTest {
     fun whiteTextIsReadableOnAccent() {
         val contrast = 1.05f / (accentColor.luminance() + 0.05f)
         assertTrue("Contrast is $contrast", contrast >= 4.5f)
+    }
+
+    @Test
+    fun secondaryTextIsReadableOnLightBackgrounds() {
+        // The darkest place of the tablecloth is where two stripes cross
+        val stripe = TableclothStripe.compositeOver(PaperCream)
+        val crossing = TableclothStripe.compositeOver(stripe)
+        for (background in listOf(PaperCream, BakedMilk, crossing)) {
+            val contrast = (background.luminance() + 0.05f) / (InkWashed.luminance() + 0.05f)
+            assertTrue("Contrast is $contrast", contrast >= 4.5f)
+        }
     }
 
     @Test

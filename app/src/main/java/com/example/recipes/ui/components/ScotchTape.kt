@@ -30,9 +30,9 @@ fun ScotchTape(
     bevelAngleOffset: Dp = 6.dp
 ) {
     Spacer(
-        modifier = Modifier
+        // The default size goes last, so that a size from the caller wins
+        modifier = modifier
             .size(width = 80.dp, height = 24.dp)
-            .then(modifier)
             .drawWithCache {
                 val w = size.width
                 val h = size.height
