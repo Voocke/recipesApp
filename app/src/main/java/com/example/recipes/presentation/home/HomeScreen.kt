@@ -178,7 +178,7 @@ fun HomeScreen(
             FloatingActionButton(
                 onClick = onAddRecipeClick,
                 // Tinted so that the main action stays visible on the light page
-                modifier = Modifier.glass(hazeState, CircleShape, tint = accentColor.copy(alpha = 0.75f)),
+                modifier = Modifier.glass(hazeState, CircleShape, tint = accentColor.copy(alpha = 0.7f)),
                 containerColor = Color.Transparent,
                 contentColor = Color.White,
                 shape = CircleShape,
