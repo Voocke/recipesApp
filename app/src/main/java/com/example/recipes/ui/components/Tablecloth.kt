@@ -9,8 +9,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.TableclothStripe
+import kotlin.math.roundToInt
 
-private val StripeWidth = 48.dp
+/** Approximate: the exact width depends on the screen, see [fittedStripeWidth]. */
+private val StripeWidth = 76.dp
 private val BlurRadius = 8.dp
 
 /** Draws a faint checkered tablecloth behind the content. Its edges are soft on Android 12 and newer. */
@@ -24,7 +26,8 @@ fun Modifier.tablecloth(): Modifier = drawWithCache {
 }
 
 private fun DrawScope.drawStripes() {
-    val stripe = StripeWidth.toPx()
+    if (size.isEmpty()) return
+    val stripe = fittedStripeWidth()
     var x = 0f
     while (x < size.width) {
         drawRect(TableclothStripe, topLeft = Offset(x, 0f), size = Size(stripe, size.height))
@@ -35,4 +38,13 @@ private fun DrawScope.drawStripes() {
         drawRect(TableclothStripe, topLeft = Offset(0f, y), size = Size(size.width, stripe))
         y += stripe * 2
     }
+}
+
+/**
+ * Width at which an odd number of stripes and gaps fills the screen.
+ * The cloth then starts and ends with a whole stripe, so its left and right edges look the same.
+ */
+private fun DrawScope.fittedStripeWidth(): Float {
+    val pairs = ((size.width / StripeWidth.toPx() - 1) / 2).roundToInt().coerceAtLeast(0)
+    return size.width / (pairs * 2 + 1)
 }
