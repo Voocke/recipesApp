@@ -89,9 +89,8 @@ import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.StickerYellow
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -177,7 +176,7 @@ fun AddRecipeScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Delete,
                                 contentDescription = "Удалить рецепт",
-                                tint = Terracotta
+                                tint = accentColor
                             )
                         }
                     }
@@ -248,7 +247,7 @@ fun AddRecipeScreen(
                             Icon(
                                 imageVector = Icons.Outlined.AddAPhoto,
                                 contentDescription = "Добавить фото блюда",
-                                tint = Terracotta,
+                                tint = accentColor,
                                 modifier = Modifier.size(38.dp)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
@@ -320,7 +319,7 @@ fun AddRecipeScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Terracotta,
+                    focusedBorderColor = accentColor,
                     unfocusedBorderColor = DottedBorderColor,
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White
@@ -423,7 +422,7 @@ fun AddRecipeScreen(
                             text = uiState.category,
                             fontFamily = HandwrittenFamily,
                             fontSize = 15.sp,
-                            color = Terracotta
+                            color = accentColor
                         )
                     }
                 }
@@ -474,7 +473,7 @@ fun AddRecipeScreen(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(Terracotta.copy(alpha = 0.15f))
+                            .background(accentColor.copy(alpha = 0.15f))
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
@@ -482,7 +481,7 @@ fun AddRecipeScreen(
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = Terracotta
+                            color = accentColor
                         )
                     }
                 }
@@ -522,7 +521,7 @@ fun AddRecipeScreen(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Terracotta,
+                                focusedBorderColor = accentColor,
                                 unfocusedBorderColor = DottedBorderColor,
                                 focusedContainerColor = Color.White,
                                 unfocusedContainerColor = Color.White
@@ -559,7 +558,7 @@ fun AddRecipeScreen(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Добавить строку",
-                            tint = Terracotta,
+                            tint = accentColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -568,7 +567,7 @@ fun AddRecipeScreen(
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
-                            color = Terracotta
+                            color = accentColor
                         )
                     }
                 }
@@ -598,7 +597,7 @@ fun AddRecipeScreen(
                                 .padding(top = 10.dp, end = 8.dp)
                                 .size(28.dp)
                                 .clip(CircleShape)
-                                .background(Terracotta),
+                                .background(accentColor),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -630,7 +629,7 @@ fun AddRecipeScreen(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Terracotta,
+                                focusedBorderColor = accentColor,
                                 unfocusedBorderColor = DottedBorderColor,
                                 focusedContainerColor = Color.White,
                                 unfocusedContainerColor = Color.White
@@ -670,7 +669,7 @@ fun AddRecipeScreen(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Добавить шаг",
-                            tint = Terracotta,
+                            tint = accentColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -679,7 +678,7 @@ fun AddRecipeScreen(
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
-                            color = Terracotta
+                            color = accentColor
                         )
                     }
                 }
@@ -745,7 +744,7 @@ fun AddRecipeScreen(
                     .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Terracotta
+                    containerColor = accentColor
                 )
             ) {
                 Text(
@@ -769,15 +768,15 @@ fun AddRecipeScreen(
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.5.dp, Terracotta.copy(alpha = 0.7f)),
+                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.7f)),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Terracotta
+                        contentColor = accentColor
                     )
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
                         contentDescription = null,
-                        tint = Terracotta,
+                        tint = accentColor,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -786,7 +785,7 @@ fun AddRecipeScreen(
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 19.sp,
-                        color = Terracotta
+                        color = accentColor
                     )
                 }
             }
@@ -878,7 +877,7 @@ private fun AddCategoryDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onAdd(name) }),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Terracotta,
+                focusedBorderColor = accentColor,
                 unfocusedBorderColor = DottedBorderColor,
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = Color.White
@@ -919,7 +918,7 @@ private fun MetadataAdjustCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = Terracotta,
+                    tint = accentColor,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -1006,7 +1005,7 @@ private fun MetadataLevelCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = Terracotta,
+                    tint = accentColor,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -1034,14 +1033,14 @@ private fun MetadataLevelCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(SageGreen.copy(alpha = 0.2f))
+                    .background(accentColor.copy(alpha = 0.2f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
                     text = "нажмите для смены",
                     fontFamily = HandwrittenFamily,
                     fontSize = 11.sp,
-                    color = SageGreen
+                    color = accentColor
                 )
             }
         }
@@ -1060,7 +1059,7 @@ private fun AddCategoryButton(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White, RoundedCornerShape(16.dp))
-            .border(1.dp, Terracotta.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .border(1.dp, accentColor.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
@@ -1072,7 +1071,7 @@ private fun AddCategoryButton(
             Icon(
                 imageVector = Icons.Default.Add,
                 contentDescription = "Добавить категорию",
-                tint = Terracotta,
+                tint = accentColor,
                 modifier = Modifier.size(16.dp)
             )
             Text(
@@ -1080,7 +1079,7 @@ private fun AddCategoryButton(
                 fontFamily = HandwrittenFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = Terracotta
+                color = accentColor
             )
         }
     }

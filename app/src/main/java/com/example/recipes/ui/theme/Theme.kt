@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -24,7 +25,7 @@ private val CraftLightColorScheme = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = PaperCream,
     onSecondaryContainer = InkDark,
-    tertiary = CategoryDessert,
+    tertiary = Terracotta,
     onTertiary = Color.White,
     tertiaryContainer = StickerYellow,
     onTertiaryContainer = InkDark,
@@ -85,9 +86,12 @@ fun RecipesTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val paletteState = rememberPaletteState()
+    CompositionLocalProvider(LocalPaletteState provides paletteState) {
+        MaterialTheme(
+            colorScheme = colorScheme.copy(primary = accentColor, onPrimary = Color.White),
+            typography = Typography,
+            content = content
+        )
+    }
 }

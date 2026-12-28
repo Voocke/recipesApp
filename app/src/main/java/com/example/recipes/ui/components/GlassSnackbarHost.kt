@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.ScriptLabel
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 import dev.chrisbanes.haze.HazeState
 
 private val SnackbarShape = RoundedCornerShape(20.dp)
@@ -54,7 +54,7 @@ fun GlassSnackbarHost(
                     onClick = { data.performAction() },
                     colors = ButtonDefaults.textButtonColors(
                         containerColor = Color.White.copy(alpha = 0.65f),
-                        contentColor = Terracotta
+                        contentColor = accentColor
                     )
                 ) {
                     Text(text = label, style = ScriptLabel)

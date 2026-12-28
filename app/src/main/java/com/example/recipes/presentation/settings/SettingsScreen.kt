@@ -58,8 +58,7 @@ import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
-import com.example.recipes.ui.theme.SageGreen
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.text.SimpleDateFormat
@@ -172,7 +171,7 @@ fun SettingsScreen(
                         if (uiState.isLoading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
-                                color = Terracotta,
+                                color = accentColor,
                                 strokeWidth = 2.dp
                             )
                         }
@@ -221,7 +220,7 @@ fun SettingsScreen(
                         CraftActionButton(
                             text = "Сохранить в файл",
                             icon = Icons.Default.Download,
-                            containerColor = Terracotta,
+                            containerColor = accentColor,
                             contentColor = Color.White,
                             modifier = Modifier.weight(1f),
                             onClick = {
@@ -269,7 +268,7 @@ fun SettingsScreen(
                     CraftActionButton(
                         text = "Выбрать JSON-файл для импорта",
                         icon = Icons.Default.Upload,
-                        containerColor = SageGreen,
+                        containerColor = accentColor,
                         contentColor = Color.White,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
@@ -309,13 +308,13 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(SageGreen.copy(alpha = 0.15f)),
+                                    .background(accentColor.copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.CloudSync,
                                     contentDescription = null,
-                                    tint = SageGreen,
+                                    tint = accentColor,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -341,7 +340,7 @@ fun SettingsScreen(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Terracotta.copy(alpha = 0.12f))
+                                .background(accentColor.copy(alpha = 0.12f))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
@@ -349,7 +348,7 @@ fun SettingsScreen(
                                 fontFamily = HandwrittenFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = Terracotta
+                                color = accentColor
                             )
                         }
                     }

@@ -1,25 +1,23 @@
 package com.example.recipes
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.theme.BakedMilk
-import com.example.recipes.ui.theme.CategoryBreakfast
-import com.example.recipes.ui.theme.CategoryDessert
-import com.example.recipes.ui.theme.CategoryDinner
-import com.example.recipes.ui.theme.CategoryLunch
-import com.example.recipes.ui.theme.CategoryPasta
-import com.example.recipes.ui.theme.CategorySoup
+import com.example.recipes.ui.theme.CraftPalette
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
+import com.example.recipes.ui.theme.PaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.ScotchTapeIvory
 import com.example.recipes.ui.theme.StickerYellow
 import com.example.recipes.ui.theme.Terracotta
-import com.example.recipes.ui.theme.getCategoryColor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DesignSystemTest {
@@ -35,32 +33,33 @@ class DesignSystemTest {
         assertEquals(Color(0xFF2C2523), InkDark)
         assertEquals(Color(0xFF7D7571), InkWashed)
 
-        // Categories
-        assertEquals(Color(0xFFB85032), CategoryDinner)
-        assertEquals(Color(0xFF4C735E), CategorySoup)
-        assertEquals(Color(0xFF8D6813), CategoryBreakfast)
-        assertEquals(Color(0xFFA24A69), CategoryDessert)
-        assertEquals(Color(0xFF6B5B52), CategoryLunch)
-
         // Scotch tape ivory (#EFECE1 with alpha 0.75)
         assertEquals(Color(0xBFEFECE1), ScotchTapeIvory)
     }
 
     @Test
-    fun testCategoryColorMapping() {
-        assertEquals(CategoryDinner, getCategoryColor("Dinner"))
-        assertEquals(CategoryDinner, getCategoryColor("ужин"))
-        assertEquals(CategorySoup, getCategoryColor("Soup"))
-        assertEquals(CategorySoup, getCategoryColor("суп"))
-        assertEquals(CategoryBreakfast, getCategoryColor("Breakfast"))
-        assertEquals(CategoryBreakfast, getCategoryColor("завтрак"))
-        assertEquals(CategoryDessert, getCategoryColor("Dessert"))
-        assertEquals(CategoryDessert, getCategoryColor("десерт"))
-        assertEquals(CategoryDessert, getCategoryColor("десерты"))
-        assertEquals(CategoryDessert, getCategoryColor("выпечка"))
-        assertEquals(CategoryLunch, getCategoryColor("Lunch"))
-        assertEquals(CategoryLunch, getCategoryColor("обед"))
-        assertEquals(CategoryPasta, getCategoryColor("паста"))
+    fun paletteReturnsToNormalAfterLastSaturationLevel() {
+        val state = PaletteState(CraftPalette.SAGE)
+        val normal = state.accent
+
+        state.saturateMore()
+        assertNotEquals(normal, state.accent)
+
+        while (!state.isMostSaturated) state.saturateMore()
+        state.saturateMore()
+        assertEquals(normal, state.accent)
+    }
+
+    @Test
+    fun whiteTextIsReadableOnEveryAccent() {
+        CraftPalette.entries.forEach { palette ->
+            val state = PaletteState(palette)
+            do {
+                val contrast = 1.05f / (state.accent.luminance() + 0.05f)
+                assertTrue("${palette.name}, level ${state.saturation}: $contrast", contrast >= 4.5f)
+                state.saturateMore()
+            } while (state.saturation != 0)
+        }
     }
 
     @Test

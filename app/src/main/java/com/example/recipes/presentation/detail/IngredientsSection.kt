@@ -25,10 +25,9 @@ import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.IngredientRow
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
-import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 private val SectionShape = RoundedCornerShape(12.dp)
 
@@ -62,7 +61,7 @@ fun IngredientsSection(
                 color = InkDark,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(SageGreen.copy(alpha = 0.18f))
+                    .background(accentColor.copy(alpha = 0.18f))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
@@ -75,7 +74,7 @@ fun IngredientsSection(
             ServingsStepper(servings = uiState.servings, onServingsChange = onServingsChange)
             if (hasChecked) {
                 TextButton(onClick = onResetChecks) {
-                    Text(text = "Снять галочки", style = ScriptLabel, color = Terracotta)
+                    Text(text = "Снять галочки", style = ScriptLabel, color = accentColor)
                 }
             }
         }

@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 
 /**
  * Custom Shape producing a wavy/scalloped cut along the bottom edge,
@@ -93,6 +93,6 @@ private fun WavyCutShapePreview() {
             .height(200.dp)
             .padding(16.dp)
             .clip(WavyCutShape(waveCount = 18, waveHeight = 12.dp))
-            .background(Terracotta)
+            .background(accentColor)
     )
 }

@@ -33,7 +33,7 @@ import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
-import com.example.recipes.ui.theme.getCategoryColor
+import com.example.recipes.ui.theme.accentColor
 
 private val CategoryChipShape = RoundedCornerShape(16.dp)
 private val ChipPadding = 14.dp
@@ -45,14 +45,14 @@ private val ChipTextStyle = TextStyle(
 )
 
 /**
- * Colored category filter chip styled for the craft notebook theme.
+ * Category filter chip styled for the craft notebook theme.
  *
  * @param category Category name (e.g. "Dinner", "Soup", "Breakfast", "Dessert", "Lunch").
  * @param isSelected Whether this category is currently selected.
  * @param onClick Callback triggered on click.
  * @param modifier Modifier for positioning and styling.
  * @param width Width of the chip, usually from [rememberChipWidth]. A longer name ends with "…".
- * @param categoryColor Background of the selected chip.
+ * @param selectedColor Background of the selected chip.
  */
 @Composable
 fun CategoryChip(
@@ -61,12 +61,12 @@ fun CategoryChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = Dp.Unspecified,
-    categoryColor: Color = getCategoryColor(category)
+    selectedColor: Color = accentColor
 ) {
     val chipShape = CategoryChipShape
 
     val animatedBg by animateColorAsState(
-        targetValue = if (isSelected) categoryColor else BakedMilk,
+        targetValue = if (isSelected) selectedColor else BakedMilk,
         label = "chipBgColor"
     )
 

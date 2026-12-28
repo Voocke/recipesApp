@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.recipes.domain.IngredientLine
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.SageGreen
+import com.example.recipes.ui.theme.accentColor
 
 /**
  * Checklist row for an ingredient. The whole row is one touch target.
@@ -51,7 +51,7 @@ fun IngredientRow(
             checked = isChecked,
             onCheckedChange = null,
             colors = CheckboxDefaults.colors(
-                checkedColor = SageGreen,
+                checkedColor = accentColor,
                 uncheckedColor = InkWashed
             )
         )

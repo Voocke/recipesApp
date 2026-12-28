@@ -38,8 +38,8 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.RecipesTheme
 import com.example.recipes.ui.theme.ScriptLabel
-import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.TitleMedium
+import com.example.recipes.ui.theme.accentColor
 
 /**
  * Interactive showcase demonstrating all custom craft components in the "Кулинарный блокнот" design system.
@@ -113,7 +113,7 @@ fun CraftComponentsCatalog(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(WavyCutShape(waveCount = 18, waveHeight = 12.dp))
-                        .background(Terracotta)
+                        .background(accentColor)
                         .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
