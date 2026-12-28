@@ -90,6 +90,6 @@ private fun RecipeFullDetails.isInCategory(category: String?): Boolean =
 /** Standard categories in their usual order, then the user's own. The selected one stays even without recipes. */
 private fun List<RecipeFullDetails>.categoryNames(selectedCategory: String?): List<String> {
     val names = flatMap { it.categoryNames } + listOfNotNull(selectedCategory).map(::translateCategoryToRussian)
-    val (standard, own) = names.distinctBy { it.lowercase() }.partition { it in StandardCategories }
-    return standard.sortedBy { StandardCategories.indexOf(it) } + own.sorted()
+    val own = names.distinctBy { it.lowercase() }.filter { it !in StandardCategories }
+    return StandardCategories + own.sorted()
 }

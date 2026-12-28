@@ -12,6 +12,7 @@ import com.example.recipes.data.local.relations.RecipeWithTags
 import com.example.recipes.data.repository.RecipeRepository
 import com.example.recipes.presentation.add_recipe.AddRecipeUiState
 import com.example.recipes.presentation.add_recipe.AddRecipeViewModel
+import com.example.recipes.presentation.add_recipe.StandardCategories
 import com.example.recipes.presentation.detail.RecipeDetailUiState
 import com.example.recipes.presentation.detail.RecipeDetailViewModel
 import com.example.recipes.presentation.home.HomeUiState
@@ -91,7 +92,7 @@ class ViewModelTest {
         assertEquals(1, state.favorites.size)
         assertEquals(2, state.recentlyAdded.size)
         assertNull(state.selectedCategory)
-        assertEquals(listOf("Супы", "Паста"), state.categories)
+        assertEquals(StandardCategories, state.categories)
         assertFalse(state.isLoading)
 
         // Select category "Soup"

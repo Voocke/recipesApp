@@ -379,19 +379,17 @@ fun HomeScreen(
 
                 // 4. Button that opens the category menu
                 item(span = { GridItemSpan(2) }, contentType = "categories") {
-                    if (uiState.categories.isNotEmpty()) {
-                        // The item takes the whole width, and the button only as much as it needs
-                        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                            GlassMenuButton(
-                                state = categoryMenuState,
-                                text = uiState.selectedCategory ?: ALL_CATEGORIES,
-                                isActive = uiState.selectedCategory != null,
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    categoryMenuState.isExpanded = true
-                                }
-                            )
-                        }
+                    // The item takes the whole width, and the button only as much as it needs
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        GlassMenuButton(
+                            state = categoryMenuState,
+                            text = uiState.selectedCategory ?: ALL_CATEGORIES,
+                            isActive = uiState.selectedCategory != null,
+                            onClick = {
+                                focusManager.clearFocus()
+                                categoryMenuState.isExpanded = true
+                            }
+                        )
                     }
                 }
 
