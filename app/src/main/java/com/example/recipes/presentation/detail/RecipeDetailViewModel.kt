@@ -154,7 +154,7 @@ class RecipeDetailViewModel @Inject constructor(
             sb.appendLine()
         }
 
-        sb.append("Отправлено из «Книги рецептов»")
+        sb.append("Отправлено из RecipesBook")
         return sb.toString().trim()
     }
 }

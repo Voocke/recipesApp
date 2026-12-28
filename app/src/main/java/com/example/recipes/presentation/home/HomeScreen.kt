@@ -273,7 +273,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Книга рецептов",
+                            text = "RecipesBook",
                             modifier = Modifier.weight(1f),
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,

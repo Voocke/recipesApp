@@ -75,7 +75,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun shareRecipes(context: Context) = runTask("Не получилось создать файл") {
-        context.startActivity(sharing.shareFile(repository.getAllFullRecipes(), "Книга рецептов"))
+        context.startActivity(sharing.shareFile(repository.getAllFullRecipes(), "RecipesBook"))
         null
     }
 

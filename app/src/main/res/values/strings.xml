@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Книга рецептов</string>
+    <string name="app_name">RecipesBook</string>
     <string name="add_recipes_from_file">Добавить рецепты</string>
 </resources>
