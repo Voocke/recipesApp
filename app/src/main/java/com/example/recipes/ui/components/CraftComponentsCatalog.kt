@@ -50,19 +50,12 @@ fun CraftComponentsCatalog(
     modifier: Modifier = Modifier
 ) {
     var selectedCategory by remember { mutableStateOf("Ужин") }
-    var currentNavRoute by remember { mutableStateOf("recipes") }
 
     val categories = listOf("Ужин", "Супы", "Завтрак", "Десерты", "Обед")
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = PaperCream,
-        bottomBar = {
-            CraftBottomBar(
-                currentRoute = currentNavRoute,
-                onNavigate = { currentNavRoute = it }
-            )
-        }
+        containerColor = PaperCream
     ) { innerPadding ->
         Column(
             modifier = Modifier

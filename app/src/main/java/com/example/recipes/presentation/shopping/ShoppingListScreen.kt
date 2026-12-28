@@ -54,8 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.recipes.data.local.entities.ShoppingItem
 import com.example.recipes.domain.IngredientLine
-import com.example.recipes.ui.components.CraftBottomBar
-import com.example.recipes.ui.components.CraftNavItem
 import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.IngredientRow
 import com.example.recipes.ui.theme.DottedBorderColor
@@ -74,8 +72,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShoppingListScreen(
     onNavigateBack: () -> Unit,
-    onRecipesClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShoppingListViewModel = hiltViewModel()
 ) {
@@ -142,18 +138,6 @@ fun ShoppingListScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = PaperCream)
-            )
-        },
-        bottomBar = {
-            CraftBottomBar(
-                currentRoute = CraftNavItem.Shopping.route,
-                onNavigate = { route ->
-                    when (route) {
-                        CraftNavItem.Shopping.route -> Unit
-                        CraftNavItem.Settings.route -> onSettingsClick()
-                        else -> onRecipesClick()
-                    }
-                }
             )
         }
     ) { paddingValues ->

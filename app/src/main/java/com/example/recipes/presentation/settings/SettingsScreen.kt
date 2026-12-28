@@ -50,8 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.recipes.ui.components.CraftBottomBar
-import com.example.recipes.ui.components.CraftNavItem
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.theme.BakedMilk
@@ -72,7 +70,6 @@ import java.util.Locale
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    onShoppingClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -135,18 +132,6 @@ fun SettingsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = PaperCream
                 )
-            )
-        },
-        bottomBar = {
-            CraftBottomBar(
-                currentRoute = CraftNavItem.Settings.route,
-                onNavigate = { route ->
-                    when (route) {
-                        CraftNavItem.Settings.route -> Unit
-                        CraftNavItem.Shopping.route -> onShoppingClick()
-                        else -> onNavigateBack()
-                    }
-                }
             )
         }
     ) { paddingValues ->

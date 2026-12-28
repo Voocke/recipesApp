@@ -104,6 +104,8 @@ class ViewModelTest {
         assertEquals("Soup", filteredState.selectedCategory)
         assertEquals(1, filteredState.recentlyAdded.size)
         assertEquals("Gazpacho", filteredState.recentlyAdded.first().recipe.title)
+        assertEquals(1, filteredState.recentlyOpened.size)
+        assertEquals(0, filteredState.recentlyOpenedInCategory.size)
 
         // Toggle category off (click "Soup" again)
         homeViewModel.onCategorySelected("Soup")

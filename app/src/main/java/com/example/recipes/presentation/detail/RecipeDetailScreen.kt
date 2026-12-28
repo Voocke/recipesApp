@@ -71,6 +71,7 @@ import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.RecipeParamPill
 import com.example.recipes.ui.components.StickyNote
 import com.example.recipes.ui.components.WavyCutShape
+import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -223,12 +224,18 @@ fun RecipeDetailScreen(
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
             ) {
-                // 1. Header: Full width dish photo with custom WavyCutShape and circular back button
+                // 1. Header: Full width dish photo with custom WavyCutShape and glass buttons
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(260.dp)
                 ) {
+                    val photoHazeState = remember { HazeState() }
+                    val photoModifier = Modifier
+                        .fillMaxSize()
+                        .hazeSource(photoHazeState)
+                        .clip(HeaderWavyShape)
+
                     if (!recipe.imgPath.isNullOrBlank()) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
@@ -238,16 +245,11 @@ fun RecipeDetailScreen(
                                 .build(),
                             contentDescription = recipe.title,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(HeaderWavyShape)
+                            modifier = photoModifier
                         )
                     } else {
                         Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(HeaderWavyShape)
-                                .background(BakedMilk),
+                            modifier = photoModifier.background(BakedMilk),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -269,43 +271,20 @@ fun RecipeDetailScreen(
                         }
                     }
 
-                    // Circular back button over photo
-                    IconButton(
+                    PhotoButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        description = "Назад",
                         onClick = onNavigateBack,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .statusBarsPadding()
-                            .padding(start = 16.dp, top = 16.dp)
-                            .shadow(4.dp, CircleShape)
-                            .clip(CircleShape)
-                            .background(PaperCream.copy(alpha = 0.92f))
-                            .size(42.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад",
-                            tint = InkDark
-                        )
-                    }
-
-                    // Circular edit button over photo
-                    IconButton(
+                        hazeState = photoHazeState,
+                        modifier = Modifier.align(Alignment.TopStart)
+                    )
+                    PhotoButton(
+                        icon = Icons.Outlined.Edit,
+                        description = "Редактировать рецепт",
                         onClick = onEditRecipe,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .statusBarsPadding()
-                            .padding(end = 16.dp, top = 16.dp)
-                            .shadow(4.dp, CircleShape)
-                            .clip(CircleShape)
-                            .background(PaperCream.copy(alpha = 0.92f))
-                            .size(42.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = "Редактировать рецепт",
-                            tint = InkDark
-                        )
-                    }
+                        hazeState = photoHazeState,
+                        modifier = Modifier.align(Alignment.TopEnd)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -526,6 +505,27 @@ fun RecipeDetailScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+}
+
+/** Round glass button over the dish photo. */
+@Composable
+private fun PhotoButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    hazeState: HazeState,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(16.dp)
+            .glass(hazeState, CircleShape)
+            .size(42.dp)
+    ) {
+        Icon(imageVector = icon, contentDescription = description, tint = InkDark)
     }
 }
 

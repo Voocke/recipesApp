@@ -53,11 +53,8 @@ fun AppNavigation(
             navController.popBackStack()
     }
 
-    fun navigateFromBottomBar(screen: Screen) {
-        navController.navigate(screen.route) {
-            popUpTo(Screen.Home.route)
-            launchSingleTop = true
-        }
+    fun openShoppingList() {
+        navController.navigate(Screen.Shopping.route) { launchSingleTop = true }
     }
 
     NavHost(
@@ -73,25 +70,22 @@ fun AppNavigation(
                 onAddRecipeClick = {
                     navController.navigate(Screen.AddRecipe.route)
                 },
-                onShoppingClick = { navigateFromBottomBar(Screen.Shopping) },
-                onSettingsClick = { navigateFromBottomBar(Screen.Settings) }
+                onShoppingClick = { openShoppingList() },
+                onSettingsClick = {
+                    navController.navigate(Screen.Settings.route) { launchSingleTop = true }
+                }
             )
         }
 
         composable(route = Screen.Settings.route) {
             SettingsScreen(
-                onNavigateBack = { navigateBack(from = Screen.Settings) },
-                onShoppingClick = { navigateFromBottomBar(Screen.Shopping) }
+                onNavigateBack = { navigateBack(from = Screen.Settings) }
             )
         }
 
         composable(route = Screen.Shopping.route) {
             ShoppingListScreen(
-                onNavigateBack = { navigateBack(from = Screen.Shopping) },
-                onRecipesClick = {
-                    navController.popBackStack(Screen.Home.route, inclusive = false)
-                },
-                onSettingsClick = { navigateFromBottomBar(Screen.Settings) }
+                onNavigateBack = { navigateBack(from = Screen.Shopping) }
             )
         }
 
@@ -139,9 +133,7 @@ fun AppNavigation(
                         launchSingleTop = true
                     }
                 },
-                onOpenShoppingList = {
-                    navController.navigate(Screen.Shopping.route) { launchSingleTop = true }
-                }
+                onOpenShoppingList = { openShoppingList() }
             )
         }
 

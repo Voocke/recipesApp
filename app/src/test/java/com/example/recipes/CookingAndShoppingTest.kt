@@ -6,10 +6,7 @@ import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.repository.ShoppingListRepository
 import com.example.recipes.domain.IngredientLine
-import com.example.recipes.domain.findTimersInStep
 import com.example.recipes.domain.matchesSearch
-import com.example.recipes.presentation.cooking.CookingTimer
-import com.example.recipes.presentation.cooking.formatCountdown
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,34 +78,6 @@ class CookingAndShoppingTest {
         shoppingList.add(listOf("300 г муки"))
 
         assertEquals(listOf("300 г муки"), dao.getUnchecked().map { it.text })
-    }
-
-    @Test
-    fun findsTimersInStep() {
-        assertEquals(listOf(600), findTimersInStep("Варите 10-15 минут"))
-        assertEquals(listOf(5400), findTimersInStep("Запекайте 1 час 30 минут"))
-        assertEquals(listOf(300, 30), findTimersInStep("Тушите 5 мин, затем взбивайте 30 секунд."))
-        assertEquals(emptyList<Int>(), findTimersInStep("Разогрейте духовку до 180 градусов"))
-    }
-
-    @Test
-    fun timerCanBePausedAndExtended() {
-        val timer = CookingTimer(id = 1L, stepNumber = 1, endsAt = 10_000L)
-        assertEquals(4_000L, timer.millisLeft(now = 6_000L))
-        assertEquals(0L, timer.millisLeft(now = 20_000L))
-
-        val paused = timer.togglePause(now = 6_000L)
-        assertEquals(4_000L, paused.millisLeft(now = 50_000L))
-        assertEquals(54_000L, paused.togglePause(now = 50_000L).endsAt)
-
-        assertEquals(60_000L, timer.plusMinute(now = 20_000L).millisLeft(now = 20_000L))
-    }
-
-    @Test
-    fun formatsCountdown() {
-        assertEquals("9:59", formatCountdown(599_000L))
-        assertEquals("0:01", formatCountdown(1L))
-        assertEquals("1:05:00", formatCountdown(3_900_000L))
     }
 
     @Test

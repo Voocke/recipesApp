@@ -60,14 +60,6 @@ val CookingStep = TextStyle(
     lineHeight = 38.sp
 )
 
-val TimerDigits = TextStyle(
-    fontFamily = FontFamily.Default,
-    fontWeight = FontWeight.Bold,
-    fontSize = 24.sp,
-    lineHeight = 28.sp,
-    fontFeatureSettings = "tnum"
-)
-
 // Set of Material typography styles integrated with Craft aesthetic
 val Typography = Typography(
     displayLarge = TextStyle(

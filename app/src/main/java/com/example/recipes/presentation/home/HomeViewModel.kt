@@ -2,6 +2,7 @@ package com.example.recipes.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.repository.RecipeRepository
 import com.example.recipes.domain.matchesSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,16 +30,12 @@ class HomeViewModel @Inject constructor(
         _selectedCategory,
         _searchQuery
     ) { opened, favs, added, category, query ->
-        val filteredRecentlyAdded = added.filter { details ->
-            val matchesCategory = category.isNullOrBlank() ||
-                details.recipe.category.equals(category, ignoreCase = true) ||
-                details.tags.any { it.name.equals(category, ignoreCase = true) }
-            matchesCategory && details.matchesSearch(query)
-        }
+        val foundOpened = opened.filter { it.matchesSearch(query) }
         HomeUiState(
-            recentlyOpened = opened.filter { it.matchesSearch(query) },
+            recentlyOpened = foundOpened,
+            recentlyOpenedInCategory = foundOpened.filter { it.isInCategory(category) },
             favorites = favs.filter { it.matchesSearch(query) },
-            recentlyAdded = filteredRecentlyAdded,
+            recentlyAdded = added.filter { it.isInCategory(category) && it.matchesSearch(query) },
             selectedCategory = category,
             searchQuery = query,
             isLoading = false
@@ -77,3 +74,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 }
+
+private fun RecipeFullDetails.isInCategory(category: String?): Boolean =
+    category.isNullOrBlank() ||
+        recipe.category.equals(category, ignoreCase = true) ||
+        tags.any { it.name.equals(category, ignoreCase = true) }

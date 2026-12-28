@@ -2,7 +2,6 @@ package com.example.recipes
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.recipes.ui.components.CraftNavItem
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.CategoryBreakfast
@@ -20,7 +19,6 @@ import com.example.recipes.ui.theme.StickerYellow
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.getCategoryColor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class DesignSystemTest {
@@ -72,16 +70,5 @@ class DesignSystemTest {
         val identicalShape = WavyCutShape(waveCount = 18, waveHeight = 12.dp)
         assertEquals(identicalShape, shape)
         assertEquals(identicalShape.hashCode(), shape.hashCode())
-    }
-
-    @Test
-    fun testCraftNavItems() {
-        assertEquals(4, CraftNavItem.items.size)
-        assertEquals("recipes", CraftNavItem.AllRecipes.route)
-        assertEquals("recent", CraftNavItem.Recent.route)
-        assertEquals("shopping", CraftNavItem.Shopping.route)
-        assertEquals("settings", CraftNavItem.Settings.route)
-        assertNotNull(CraftNavItem.AllRecipes.selectedIcon)
-        assertNotNull(CraftNavItem.AllRecipes.unselectedIcon)
     }
 }

@@ -5,22 +5,29 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +40,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -63,6 +72,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -77,10 +87,10 @@ import coil.request.ImageRequest
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import com.example.recipes.ui.components.CategoryChip
-import com.example.recipes.ui.components.CraftBottomBar
-import com.example.recipes.ui.components.CraftNavItem
+import com.example.recipes.ui.components.GlassSwitch
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
+import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -89,11 +99,22 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.getCategoryColor
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 enum class ShowcaseSection {
     RECENTLY_OPENED,
     BOOKMARKS
 }
+
+/** Lists that the glass switch at the bottom chooses between. */
+private enum class RecipeList(val title: String) {
+    ADDED("Недавно добавленные"),
+    OPENED("Недавно открытые")
+}
+
+/** Position of the list title in the grid, after the header, showcase, search, and categories. */
+private const val LIST_TITLE_INDEX = 4
 
 /**
  * Formats cooking time into craft compact text, e.g. "1 ч 10 мин", "20 мин".
@@ -130,9 +151,11 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var currentNavTab by rememberSaveable { mutableStateOf(CraftNavItem.AllRecipes.route) }
+    var currentList by rememberSaveable { mutableStateOf(RecipeList.ADDED) }
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
+    val hazeState = remember { HazeState() }
+    val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
     val bookmarksListState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
@@ -165,31 +188,29 @@ fun HomeScreen(
             }
         },
         bottomBar = {
-            CraftBottomBar(
-                currentRoute = currentNavTab,
-                onNavigate = { route ->
-                    when (route) {
-                        CraftNavItem.Settings.route -> onSettingsClick()
-                        CraftNavItem.Shopping.route -> onShoppingClick()
-                        else -> {
-                            currentNavTab = route
-                            if (route == CraftNavItem.Recent.route) {
-                                currentShowcaseSection = ShowcaseSection.RECENTLY_OPENED
-                            }
-                        }
+            GlassSwitch(
+                options = RecipeList.entries.map { it.title },
+                selectedIndex = currentList.ordinal,
+                onSelect = { index ->
+                    currentList = RecipeList.entries[index]
+                    // Without this the grid keeps following the recipe that was on top
+                    if (gridState.firstVisibleItemIndex > LIST_TITLE_INDEX) {
+                        coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
                     }
-                }
+                },
+                hazeState = hazeState,
+                modifier = Modifier
+                    .windowInsetsPadding(
+                        WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                    )
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
     ) { paddingValues ->
-        val displayedRecipes = remember(currentNavTab, uiState.recentlyAdded, uiState.recentlyOpened) {
-            if (currentNavTab == CraftNavItem.Recent.route) {
-                uiState.recentlyOpened
-            } else {
-                uiState.recentlyAdded
-            }
+        val displayedRecipes = when (currentList) {
+            RecipeList.ADDED -> uiState.recentlyAdded
+            RecipeList.OPENED -> uiState.recentlyOpenedInCategory
         }
-        val sectionTitle = if (currentNavTab == CraftNavItem.Recent.route) "Недавно открытые" else "Недавно добавленные"
 
         val showcaseItems = remember(currentShowcaseSection, uiState.recentlyOpened, uiState.favorites, uiState.recentlyAdded) {
             when (currentShowcaseSection) {
@@ -202,33 +223,48 @@ fun HomeScreen(
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = gridState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(bottom = 80.dp),
+                .hazeSource(hazeState)
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+                ),
+            // Recipes scroll under the glass switch, but the last ones can be raised above it
+            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding() + 80.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // 1. Top App Header
             item(span = { GridItemSpan(2) }, contentType = "header") {
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Книга рецептов",
+                        modifier = Modifier.weight(1f),
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 34.sp,
                         color = InkDark
                     )
-                    Text(
-                        text = "С любовью и семейными традициями",
-                        fontFamily = HandwrittenFamily,
-                        fontSize = 18.sp,
-                        color = InkWashed
-                    )
+                    IconButton(onClick = onShoppingClick) {
+                        Icon(
+                            imageVector = Icons.Outlined.ShoppingCart,
+                            contentDescription = "Список покупок",
+                            tint = InkDark
+                        )
+                    }
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Настройки",
+                            tint = InkDark
+                        )
+                    }
                 }
             }
 
@@ -366,7 +402,7 @@ fun HomeScreen(
                 }
             }
 
-            // 4. "Recently added" Section Header with Decorative Stroke
+            // 5. Title of the current list with Decorative Stroke
             item(span = { GridItemSpan(2) }, contentType = "section_title") {
                 Column(
                     modifier = Modifier
@@ -374,7 +410,7 @@ fun HomeScreen(
                         .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
                 ) {
                     Text(
-                        text = sectionTitle,
+                        text = currentList.title,
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 28.sp,
@@ -415,7 +451,7 @@ fun HomeScreen(
                 }
             }
 
-            // 5. Vertical Grid Items (2 columns)
+            // 6. Vertical Grid Items (2 columns)
             if (displayedRecipes.isEmpty()) {
                 item(span = { GridItemSpan(2) }, contentType = "empty_search_state") {
                     Column(
@@ -432,14 +468,15 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = if (uiState.searchQuery.isNotBlank()) {
-                                "Рецепты по запросу «${uiState.searchQuery}» не найдены"
-                            } else if (currentNavTab == CraftNavItem.Recent.route) {
-                                "Нет недавно открытых рецептов"
-                            } else if (uiState.selectedCategory != null) {
-                                "В категории «${uiState.selectedCategory}» пока нет рецептов"
-                            } else {
-                                "Ваша кулинарная книга пока пуста"
+                            text = when {
+                                uiState.searchQuery.isNotBlank() ->
+                                    "Рецепты по запросу «${uiState.searchQuery}» не найдены"
+                                currentList == RecipeList.OPENED && uiState.selectedCategory != null ->
+                                    "В категории «${uiState.selectedCategory}» нет недавно открытых рецептов"
+                                currentList == RecipeList.OPENED -> "Нет недавно открытых рецептов"
+                                uiState.selectedCategory != null ->
+                                    "В категории «${uiState.selectedCategory}» пока нет рецептов"
+                                else -> "Ваша кулинарная книга пока пуста"
                             },
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
@@ -449,12 +486,11 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = if (uiState.searchQuery.isNotBlank()) {
-                                "Попробуйте изменить поисковый запрос"
-                            } else if (uiState.selectedCategory != null) {
-                                "Добавьте рецепт или выберите другую категорию"
-                            } else {
-                                "Запишите свой первый семейный рецепт!"
+                            text = when {
+                                uiState.searchQuery.isNotBlank() -> "Попробуйте изменить поисковый запрос"
+                                currentList == RecipeList.OPENED -> "Откройте любой рецепт, и он появится здесь"
+                                uiState.selectedCategory != null -> "Добавьте рецепт или выберите другую категорию"
+                                else -> "Запишите свой первый семейный рецепт!"
                             },
                             fontFamily = HandwrittenFamily,
                             fontSize = 16.sp,
@@ -462,7 +498,7 @@ fun HomeScreen(
                             textAlign = TextAlign.Center
                         )
 
-                        if (uiState.searchQuery.isBlank()) {
+                        if (uiState.searchQuery.isBlank() && currentList == RecipeList.ADDED) {
                             Spacer(modifier = Modifier.height(18.dp))
                             Button(
                                 onClick = onAddRecipeClick,
@@ -646,40 +682,7 @@ private fun ShowcasePolaroidCard(
                 .clickable(onClick = onClick)
                 .padding(8.dp)
         ) {
-            // Photo or Placeholder
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(115.dp)
-                    .clip(PolaroidPhotoShape)
-                    .background(BakedMilk),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!recipe.imgPath.isNullOrBlank()) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(recipe.imgPath)
-                            .size(width = 400, height = 300)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = recipe.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(PolaroidPhotoShape)
-                    )
-                } else {
-                    RecipePlaceholder(category = recipe.category)
-                }
-
-                if (recipe.isDraft) {
-                    DraftBadge(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(6.dp)
-                    )
-                }
-            }
+            RecipePhoto(recipe = recipe, shape = PolaroidPhotoShape)
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -750,53 +753,19 @@ private fun RecipeGridCard(
                 .clickable(onClick = onRecipeClick)
                 .padding(8.dp)
         ) {
-            // Photo box with tape on corner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(115.dp)
-                    .clip(PhotoCornerShape)
-                    .background(BakedMilk),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!recipe.imgPath.isNullOrBlank()) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(recipe.imgPath)
-                            .size(width = 400, height = 300)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = recipe.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(PhotoCornerShape)
-                    )
-                } else {
-                    RecipePlaceholder(category = recipe.category)
-                }
-
-                if (recipe.isDraft) {
-                    DraftBadge(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(6.dp)
-                    )
-                }
-
-                // Bookmark toggle on top-right
+            RecipePhoto(recipe = recipe, shape = PhotoCornerShape) { photoHazeState ->
                 IconButton(
                     onClick = { onToggleFavorite(!recipe.isFavorite) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
-                        .size(28.dp)
-                        .background(Color.White.copy(alpha = 0.85f), CircleShape)
+                        .size(32.dp)
+                        .glass(photoHazeState, CircleShape)
                 ) {
                     Icon(
                         imageVector = if (recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                         contentDescription = "В избранное",
-                        tint = if (recipe.isFavorite) Terracotta else InkWashed,
+                        tint = if (recipe.isFavorite) Terracotta else InkDark,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -873,20 +842,61 @@ private fun RecipeGridCard(
 }
 
 /**
- * Marks a recipe that was saved as a draft.
+ * Dish photo of a card, or a placeholder, with a draft badge.
+ *
+ * @param overlay Content over the photo. Gets the state for drawing it on glass.
  */
 @Composable
-private fun DraftBadge(modifier: Modifier = Modifier) {
-    Text(
-        text = "Черновик",
-        fontFamily = HandwrittenFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        color = Color.White,
-        modifier = modifier
-            .background(Terracotta, CategoryBadgeShape)
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-    )
+private fun RecipePhoto(
+    recipe: Recipe,
+    shape: Shape,
+    overlay: @Composable BoxScope.(HazeState) -> Unit = {}
+) {
+    val photoHazeState = remember { HazeState() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(115.dp)
+            .clip(shape)
+    ) {
+        val photoModifier = Modifier
+            .fillMaxSize()
+            .hazeSource(photoHazeState)
+            .background(BakedMilk)
+
+        if (!recipe.imgPath.isNullOrBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(recipe.imgPath)
+                    .size(width = 400, height = 300)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = recipe.title,
+                contentScale = ContentScale.Crop,
+                modifier = photoModifier
+            )
+        } else {
+            RecipePlaceholder(category = recipe.category, modifier = photoModifier)
+        }
+
+        if (recipe.isDraft) {
+            Text(
+                text = "Черновик",
+                fontFamily = HandwrittenFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = InkDark,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(6.dp)
+                    .glass(photoHazeState, CategoryBadgeShape)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+        }
+
+        overlay(photoHazeState)
+    }
 }
 
 /**
