@@ -48,10 +48,10 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -95,6 +95,7 @@ import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.ui.components.GlassMenu
 import com.example.recipes.ui.components.GlassMenuButton
 import com.example.recipes.ui.components.GlassSwitch
+import com.example.recipes.ui.components.GlassTint
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
@@ -152,6 +153,9 @@ private const val ALL_CATEGORIES = "Все категории"
 /** Height of the glass switch at the bottom with the gaps around it. */
 private val BottomSwitchSpace = 80.dp
 
+/** Raises the add button above its usual place over the glass switch. */
+private val AddButtonLift = 16.dp
+
 private val GridCardShape = RoundedCornerShape(12.dp)
 private val PhotoCornerShape = RoundedCornerShape(8.dp)
 private val CategoryBadgeShape = RoundedCornerShape(6.dp)
@@ -194,6 +198,26 @@ fun HomeScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = PaperCream,
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = onAddRecipeClick,
+                    // Tinted so that the main action stays visible on the light page
+                    modifier = Modifier
+                        .padding(bottom = AddButtonLift)
+                        .glass(glassState, CircleShape, tint = GlassTint.ACCENT),
+                    containerColor = Color.Transparent,
+                    contentColor = Color.White,
+                    shape = CircleShape,
+                    // A shadow would show through the glass
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Добавить рецепт",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            },
             bottomBar = {
                 GlassSwitch(
                     options = RecipeList.entries.map { it.title },
@@ -240,7 +264,7 @@ fun HomeScreen(
                 // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
                 contentPadding = PaddingValues(
                     top = paddingValues.calculateTopPadding(),
-                    bottom = paddingValues.calculateBottomPadding() + 16.dp
+                    bottom = paddingValues.calculateBottomPadding() + 80.dp + AddButtonLift
                 ),
                 horizontalArrangement = Arrangement.spacedBy(CardGap),
                 verticalArrangement = Arrangement.spacedBy(CardGap)
@@ -392,78 +416,56 @@ fun HomeScreen(
                     }
                 }
 
-                // 5. Title of the current list with a decorative stroke, and the add button
+                // 5. Title of the current list with Decorative Stroke
                 item(span = { GridItemSpan(2) }, contentType = "section_title") {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+                            // The item takes the whole width, and the stroke only as much as the title
+                            .wrapContentWidth(Alignment.Start)
+                            .width(IntrinsicSize.Max)
                     ) {
-                        Column(
+                        Text(
+                            text = currentList.title,
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 28.sp,
+                            color = InkDark
+                        )
+                        val strokeColor = accentColor
+                        // Decorative hand-drawn stroke flourish cached once per measurement
+                        Spacer(
                             modifier = Modifier
-                                .weight(1f)
-                                // The column takes all free width, and the stroke only as much as the title
-                                .wrapContentWidth(Alignment.Start)
-                                .width(IntrinsicSize.Max)
-                        ) {
-                            Text(
-                                text = currentList.title,
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 28.sp,
-                                color = InkDark
-                            )
-                            val strokeColor = accentColor
-                            // Decorative hand-drawn stroke flourish cached once per measurement
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(8.dp)
-                                    .padding(top = 2.dp)
-                                    .drawWithCache {
-                                        val path = Path().apply {
-                                            moveTo(2f, size.height * 0.65f)
-                                            quadraticTo(
-                                                size.width * 0.45f,
-                                                1f,
-                                                size.width * 0.82f,
-                                                size.height * 0.8f
-                                            )
-                                            quadraticTo(
-                                                size.width * 0.94f,
-                                                size.height * 0.4f,
-                                                size.width,
-                                                size.height * 0.65f
-                                            )
-                                        }
-                                        val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                                        onDrawBehind {
-                                            drawPath(
-                                                path = path,
-                                                color = strokeColor,
-                                                style = stroke
-                                            )
-                                        }
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .padding(top = 2.dp)
+                                .drawWithCache {
+                                    val path = Path().apply {
+                                        moveTo(2f, size.height * 0.65f)
+                                        quadraticTo(
+                                            size.width * 0.45f,
+                                            1f,
+                                            size.width * 0.82f,
+                                            size.height * 0.8f
+                                        )
+                                        quadraticTo(
+                                            size.width * 0.94f,
+                                            size.height * 0.4f,
+                                            size.width,
+                                            size.height * 0.65f
+                                        )
                                     }
-                            )
-                        }
-                        // Not glass: glass can't blur the list that it is a part of
-                        FilledIconButton(
-                            onClick = onAddRecipeClick,
-                            modifier = Modifier.size(48.dp),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = accentColor,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Добавить рецепт",
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
+                                    val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                                    onDrawBehind {
+                                        drawPath(
+                                            path = path,
+                                            color = strokeColor,
+                                            style = stroke
+                                        )
+                                    }
+                                }
+                        )
                     }
                 }
 
