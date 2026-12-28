@@ -7,6 +7,7 @@ import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +38,9 @@ class JsonRecipeBackupService @Inject constructor() : RecipeBackupService {
                 }
                 put("isFavorite", item.recipe.isFavorite)
                 put("isDraft", item.recipe.isDraft)
+                put("syncId", item.recipe.syncId)
+                put("createdAt", item.recipe.createdAt)
+                put("updatedAt", item.recipe.updatedAt)
 
                 // Ingredients
                 val ingredientsArray = JSONArray()
@@ -109,6 +113,10 @@ class JsonRecipeBackupService @Inject constructor() : RecipeBackupService {
             val notes = obj.optString("notes", "").takeIf { it.isNotBlank() }
             val isFavorite = obj.optBoolean("isFavorite", false)
 
+            // Files made by older versions have no ids and times
+            val syncId = obj.optString("syncId", "").takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+            val createdAt = obj.optLong("createdAt", currentTime - (i * 1000L))
+
             val recipe = Recipe(
                 rid = 0L,
                 title = title,
@@ -122,8 +130,10 @@ class JsonRecipeBackupService @Inject constructor() : RecipeBackupService {
                 notes = notes,
                 isDraft = obj.optBoolean("isDraft", false),
                 isFavorite = isFavorite,
-                createdAt = currentTime - (i * 1000L),
-                lastViewedAt = null
+                createdAt = createdAt,
+                lastViewedAt = null,
+                syncId = syncId,
+                updatedAt = obj.optLong("updatedAt", createdAt)
             )
 
             // Ingredients

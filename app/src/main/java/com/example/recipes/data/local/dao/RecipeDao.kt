@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.example.recipes.data.local.entities.DeletedRecipe
 import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
@@ -186,4 +187,55 @@ interface RecipeDao {
 
     @Update
     suspend fun updateRecipe(recipe: Recipe)
+
+    // Synchronization
+
+    /** Emits after recipes are added, edited or deleted. Views and check marks give the same value again. */
+    @Query("SELECT COUNT(*) || ':' || COALESCE(MAX(updatedAt), 0) FROM recipes")
+    fun observeVersion(): Flow<String>
+
+    @Query("SELECT * FROM recipes WHERE syncId = :syncId LIMIT 1")
+    suspend fun findBySyncId(syncId: String): Recipe?
+
+    @Query("SELECT syncId FROM recipes WHERE rid = :rid")
+    suspend fun getSyncId(rid: Long): String?
+
+    @Query("UPDATE recipes SET updatedAt = :timestamp WHERE rid = :rid")
+    suspend fun markUpdated(rid: Long, timestamp: Long)
+
+    @Query("SELECT * FROM deleted_recipes")
+    suspend fun getDeletions(): List<DeletedRecipe>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDeletion(deletion: DeletedRecipe)
+
+    @Transaction
+    suspend fun deleteAndRemember(rid: Long, deletedAt: Long) {
+        val syncId = getSyncId(rid) ?: return
+        insertDeletion(DeletedRecipe(syncId, deletedAt))
+        deleteRecipeById(rid)
+    }
+
+    /** Adds the recipe, or replaces the one with the same `syncId` if [details] are newer. */
+    @Transaction
+    suspend fun insertOrUpdateNewer(details: RecipeFullDetails) {
+        val current = findBySyncId(details.recipe.syncId)
+        if (current == null) {
+            insertFullRecipe(details)
+        } else if (current.updatedAt < details.recipe.updatedAt) {
+            updateFullRecipe(
+                recipe = details.recipe.copy(rid = current.rid, lastViewedAt = current.lastViewedAt),
+                ingredients = details.ingredients,
+                steps = details.steps,
+                tags = details.tags
+            )
+        }
+    }
+
+    /** Does nothing if the recipe was edited on this device after [deletedAt]. */
+    @Transaction
+    suspend fun applyRemoteDeletion(syncId: String, deletedAt: Long) {
+        val current = findBySyncId(syncId) ?: return
+        if (current.updatedAt <= deletedAt) deleteAndRemember(current.rid, deletedAt)
+    }
 }

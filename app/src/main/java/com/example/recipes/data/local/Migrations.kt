@@ -43,3 +43,13 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("DROP TABLE IF EXISTS `shopping_items`")
     }
 }
+
+/** Added what synchronization needs: ids shared between devices, edit times and deleted recipes. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `recipes` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `recipes` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE `recipes` SET `syncId` = LOWER(HEX(RANDOMBLOB(16))), `updatedAt` = `createdAt`")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `deleted_recipes` (`syncId` TEXT NOT NULL, `deletedAt` INTEGER NOT NULL, PRIMARY KEY(`syncId`))")
+    }
+}

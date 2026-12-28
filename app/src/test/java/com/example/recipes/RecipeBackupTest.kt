@@ -66,6 +66,9 @@ class RecipeBackupTest {
         assertEquals("Книга рецептов", item.recipe.source)
         assertEquals("Подавать с пампушками и чесноком", item.recipe.notes)
         assertTrue(item.recipe.isFavorite)
+        assertEquals(original.recipe.syncId, item.recipe.syncId)
+        assertEquals(original.recipe.createdAt, item.recipe.createdAt)
+        assertEquals(original.recipe.updatedAt, item.recipe.updatedAt)
 
         // Ingredients
         assertEquals(2, item.ingredients.size)

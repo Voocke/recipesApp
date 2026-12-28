@@ -19,9 +19,9 @@ class ShareViewModel @Inject constructor(private val sharing: RecipeSharing) : V
     }
 
     fun shareFile(context: Context, details: RecipeFullDetails) {
-        // Bookmarks and check marks are personal, so they are not sent
+        // Bookmarks and check marks are personal. The new time puts the recipe first in the other person's list
         val sharedDetails = details.copy(
-            recipe = details.recipe.copy(isFavorite = false),
+            recipe = details.recipe.copy(isFavorite = false, createdAt = System.currentTimeMillis()),
             ingredients = details.ingredients.map { it.copy(isChecked = false) }
         )
         viewModelScope.launch {

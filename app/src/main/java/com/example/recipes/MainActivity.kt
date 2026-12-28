@@ -12,15 +12,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.IntentCompat
+import com.example.recipes.data.sync.google.SyncManager
 import com.example.recipes.navigation.AppNavigation
 import com.example.recipes.presentation.incoming.IncomingRecipesDialog
 import com.example.recipes.presentation.incoming.IncomingRecipesViewModel
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.RecipesTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var syncManager: SyncManager
 
     private val incomingRecipes: IncomingRecipesViewModel by viewModels()
 
@@ -45,6 +50,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        syncManager.syncIfStale()
     }
 
     private fun openRecipeFile(intent: Intent) {

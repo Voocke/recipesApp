@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 val MealTypeOptions = listOf("Завтрак", "Обед", "Ужин")
@@ -383,7 +384,8 @@ class AddRecipeViewModel @Inject constructor(
                     isDraft = isDraft,
                     isFavorite = existingDetails?.recipe?.isFavorite ?: false,
                     createdAt = existingDetails?.recipe?.createdAt ?: System.currentTimeMillis(),
-                    lastViewedAt = existingDetails?.recipe?.lastViewedAt
+                    lastViewedAt = existingDetails?.recipe?.lastViewedAt,
+                    syncId = existingDetails?.recipe?.syncId ?: UUID.randomUUID().toString()
                 )
 
                 val ingredientsList = current.ingredients
@@ -425,7 +427,8 @@ class AddRecipeViewModel @Inject constructor(
                     addAll(otherTags)
                 }.distinctBy { it.name.lowercase() }
 
-                if (current.editingRecipeId != null && current.editingRecipeId > 0L) {
+                // Not found if it was deleted on another device meanwhile. Then the edited recipe is saved as a new one
+                if (existingDetails != null) {
                     repository.updateFullRecipe(
                         recipe = recipe,
                         ingredients = ingredientsList,
