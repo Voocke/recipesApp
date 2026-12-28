@@ -29,6 +29,15 @@ class InternalStorageManager @Inject constructor(
         saveImageFromUri(context, uri)
     }
 
+    /** Saves a photo from a recipe file as is and returns its absolute path. */
+    fun saveImage(bytes: ByteArray): String {
+        val directory = File(context.filesDir, DIRECTORY_NAME)
+        directory.mkdirs()
+        val file = File(directory, "${UUID.randomUUID()}.jpg")
+        file.writeBytes(bytes)
+        return file.absolutePath
+    }
+
     /**
      * Deletes an image file by its absolute path.
      */

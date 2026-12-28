@@ -1,6 +1,5 @@
 package com.example.recipes.presentation.detail
 
-import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -136,16 +135,33 @@ fun RecipeDetailScreen(
     modifier: Modifier = Modifier,
     onEditRecipe: () -> Unit = {},
     onStartCooking: (servings: Int) -> Unit = {},
-    viewModel: RecipeDetailViewModel = hiltViewModel()
+    viewModel: RecipeDetailViewModel = hiltViewModel(),
+    shareViewModel: ShareViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    var showShareSheet by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(recipeId) {
         viewModel.loadRecipe(recipeId)
     }
 
     val details = uiState.recipe
+
+    if (showShareSheet && details != null) {
+        ShareSheet(
+            hasPhoto = !details.recipe.imgPath.isNullOrBlank(),
+            onShareText = {
+                showShareSheet = false
+                shareViewModel.shareText(context, viewModel.getShareText(), details.recipe.imgPath)
+            },
+            onShareFile = {
+                showShareSheet = false
+                shareViewModel.shareFile(context, details)
+            },
+            onDismiss = { showShareSheet = false }
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -197,14 +213,7 @@ fun RecipeDetailScreen(
                             RecipeAction(
                                 icon = Icons.Outlined.Share,
                                 description = "Поделиться рецептом",
-                                onClick = {
-                                    val sendIntent = Intent(Intent.ACTION_SEND)
-                                        .setType("text/plain")
-                                        .putExtra(Intent.EXTRA_TEXT, viewModel.getShareText())
-                                    context.startActivity(
-                                        Intent.createChooser(sendIntent, "Поделиться рецептом")
-                                    )
-                                }
+                                onClick = { showShareSheet = true }
                             )
                         }
                     }

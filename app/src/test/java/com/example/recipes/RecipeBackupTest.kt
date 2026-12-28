@@ -1,18 +1,11 @@
 package com.example.recipes
 
-import com.example.recipes.data.local.dao.RecipeDao
-import com.example.recipes.data.local.dao.TagDao
 import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
-import com.example.recipes.data.local.entities.RecipeTagCross
 import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
-import com.example.recipes.data.local.relations.RecipeWithTags
-import com.example.recipes.data.repository.RecipeRepository
 import com.example.recipes.data.sync.JsonRecipeBackupService
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,10 +13,7 @@ import org.junit.Test
 
 class RecipeBackupTest {
 
-    private val fakeDao = DummyRecipeDao()
-    private val fakeTagDao = DummyTagDao()
-    private val repository = RecipeRepository(fakeDao, fakeTagDao)
-    private val backupService = JsonRecipeBackupService(repository)
+    private val backupService = JsonRecipeBackupService()
 
     private fun createSampleRecipe(): RecipeFullDetails {
         return RecipeFullDetails(
@@ -136,42 +126,5 @@ class RecipeBackupTest {
     @Test(expected = Exception::class)
     fun testParseInvalidJsonThrows() {
         backupService.parseRecipesFromJson("invalid json content")
-    }
-
-    private class DummyRecipeDao : RecipeDao {
-        override fun getRecentlyAdded(): Flow<List<RecipeFullDetails>> = emptyFlow()
-        override suspend fun getAllFullRecipes(): List<RecipeFullDetails> = emptyList()
-        override fun getRecentlyOpened(): Flow<List<RecipeFullDetails>> = emptyFlow()
-        override fun getFavorites(): Flow<List<RecipeFullDetails>> = emptyFlow()
-        override fun getRecipeById(rid: Long): Flow<RecipeFullDetails?> = emptyFlow()
-        override suspend fun updateLastViewed(rid: Long, timestamp: Long) {}
-        override suspend fun toggleFavorite(rid: Long, isFavorite: Boolean) {}
-        override suspend fun setIngredientChecked(ingredientId: Long, isChecked: Boolean) {}
-        override suspend fun uncheckIngredients(recipeId: Long) {}
-        override suspend fun insertRecipe(recipe: Recipe): Long = 1L
-        override suspend fun insertIngredients(ingredients: List<Ingredient>): List<Long> = emptyList()
-        override suspend fun insertSteps(steps: List<RecipeStep>): List<Long> = emptyList()
-        override suspend fun insertRecipeTags(crossRef: List<RecipeTagCross>) {}
-        override suspend fun insertTag(tag: Tag): Long = 1L
-        override suspend fun getTagByName(name: String): Tag? = null
-        override suspend fun count(): Int = 0
-        override suspend fun getAll(): List<Recipe> = emptyList()
-        override suspend fun findByTitle(search: String): List<Recipe> = emptyList()
-        override fun getRecipesWithTags(): Flow<List<RecipeWithTags>> = emptyFlow()
-        override suspend fun deleteIngredientsByRecipeId(recipeId: Long) {}
-        override suspend fun deleteStepsByRecipeId(recipeId: Long) {}
-        override suspend fun deleteRecipeTagsByRecipeId(recipeId: Long) {}
-        override suspend fun deleteRecipe(vararg recipe: Recipe) {}
-        override suspend fun deleteRecipeById(recipeId: Long) {}
-        override suspend fun deleteAllRecipes() {}
-        override suspend fun updateRecipe(recipe: Recipe) {}
-    }
-
-    private class DummyTagDao : TagDao {
-        override suspend fun getAll(): List<Tag> = emptyList()
-        override suspend fun insertTag(tag: Tag): Long = 1L
-        override suspend fun insertRecipeTag(crossRef: RecipeTagCross) {}
-        override suspend fun deleteTag(vararg tag: Tag) {}
-        override suspend fun deleteRecipeTag(crossRef: RecipeTagCross) {}
     }
 }
