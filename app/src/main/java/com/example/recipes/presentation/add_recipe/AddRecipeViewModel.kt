@@ -20,6 +20,7 @@ import javax.inject.Inject
 
 val MealTypeOptions = listOf("Завтрак", "Обед", "Ужин")
 val DefaultCategoryOptions = listOf("Супы", "Горячее", "Салаты", "Закуски", "Паста", "Выпечка", "Десерты", "Напитки")
+val StandardCategories = MealTypeOptions + DefaultCategoryOptions
 
 fun translateCategoryToRussian(category: String): String {
     return when (category.lowercase().trim()) {
