@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.PaperCream
@@ -31,10 +32,22 @@ import dev.chrisbanes.haze.hazeSource
  *
  * @param frostedAlpha Density of the frosted glass, enough for its text over any photo.
  * @param liquidAlpha Lowest density of the liquid glass, which gets denser by itself where needed.
+ * @param liquidBlur Blur of the content behind the liquid glass.
  */
-enum class GlassTint(val color: Color, val frostedAlpha: Float, val liquidAlpha: Float) {
+enum class GlassTint(
+    val color: Color,
+    val frostedAlpha: Float,
+    val liquidAlpha: Float,
+    val liquidBlur: Dp = 6.dp
+) {
     /** For dark text and icons. */
     PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
+
+    /** For a list of options over recipes. A large glass looks thicker, so it blurs more. */
+    MENU(PaperCream, frostedAlpha = 0.7f, liquidAlpha = 0.5f, liquidBlur = 14.dp),
+
+    /** For a list of options over recipes. */
+    MENU(PaperCream, 0.7f),
 
     /** For a white icon of the main action. */
     ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f)

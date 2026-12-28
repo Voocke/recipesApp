@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,6 +77,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -84,16 +86,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.data.local.entities.Recipe
-import com.example.recipes.presentation.add_recipe.StandardCategories
-import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
-import com.example.recipes.ui.components.CategoryChip
+import com.example.recipes.ui.components.GlassMenu
+import com.example.recipes.ui.components.GlassMenuButton
 import com.example.recipes.ui.components.GlassSwitch
 import com.example.recipes.ui.components.GlassTint
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.glassSource
-import com.example.recipes.ui.components.rememberChipWidth
+import com.example.recipes.ui.components.rememberGlassMenuState
 import com.example.recipes.ui.components.rememberGlassState
 import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
@@ -133,6 +134,11 @@ fun formatCookingTime(minutes: Int): String {
     }
 }
 
+private const val ALL_CATEGORIES = "Все категории"
+
+/** Height of the glass switch at the bottom with the gaps around it. */
+private val BottomSwitchSpace = 80.dp
+
 private val GridCardShape = RoundedCornerShape(12.dp)
 private val PhotoCornerShape = RoundedCornerShape(8.dp)
 private val CategoryBadgeShape = RoundedCornerShape(6.dp)
@@ -153,7 +159,8 @@ fun HomeScreen(
     var currentList by rememberSaveable { mutableStateOf(RecipeList.ADDED) }
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
-    val chipWidth = rememberChipWidth(StandardCategories)
+    val focusManager = LocalFocusManager.current
+    val categoryMenuState = rememberGlassMenuState()
     val glassState = rememberGlassState()
     val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
@@ -169,382 +176,390 @@ fun HomeScreen(
         currentShowcaseListState.scrollToItem(0)
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = PaperCream,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddRecipeClick,
-                // Tinted so that the main action stays visible on the light page
-                modifier = Modifier.glass(glassState, CircleShape, tint = GlassTint.ACCENT),
-                containerColor = Color.Transparent,
-                contentColor = Color.White,
-                shape = CircleShape,
-                // A shadow would show through the glass
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Добавить рецепт",
-                    modifier = Modifier.size(28.dp)
+    Box(modifier = modifier) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = PaperCream,
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = onAddRecipeClick,
+                    // Tinted so that the main action stays visible on the light page
+                    modifier = Modifier.glass(glassState, CircleShape, tint = GlassTint.ACCENT),
+                    containerColor = Color.Transparent,
+                    contentColor = Color.White,
+                    shape = CircleShape,
+                    // A shadow would show through the glass
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Добавить рецепт",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            },
+            bottomBar = {
+                GlassSwitch(
+                    options = RecipeList.entries.map { it.title },
+                    selectedIndex = currentList.ordinal,
+                    onSelect = { index ->
+                        currentList = RecipeList.entries[index]
+                        // Without this the grid keeps following the recipe that was on top
+                        if (gridState.firstVisibleItemIndex > LIST_TITLE_INDEX) {
+                            coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
+                        }
+                    },
+                    glassState = glassState,
+                    modifier = Modifier
+                        .windowInsetsPadding(
+                            WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                        )
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 )
             }
-        },
-        bottomBar = {
-            GlassSwitch(
-                options = RecipeList.entries.map { it.title },
-                selectedIndex = currentList.ordinal,
-                onSelect = { index ->
-                    currentList = RecipeList.entries[index]
-                    // Without this the grid keeps following the recipe that was on top
-                    if (gridState.firstVisibleItemIndex > LIST_TITLE_INDEX) {
-                        coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
+        ) { paddingValues ->
+            val displayedRecipes = when (currentList) {
+                RecipeList.ADDED -> uiState.recentlyAdded
+                RecipeList.OPENED -> uiState.recentlyOpenedInCategory
+            }
+
+            val showcaseItems = remember(currentShowcaseSection, uiState.recentlyOpened, uiState.favorites, uiState.recentlyAdded) {
+                when (currentShowcaseSection) {
+                    ShowcaseSection.RECENTLY_OPENED -> {
+                        if (uiState.recentlyOpened.isNotEmpty()) uiState.recentlyOpened else uiState.recentlyAdded.take(5)
                     }
-                },
-                glassState = glassState,
+                    ShowcaseSection.BOOKMARKS -> uiState.favorites
+                }
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                state = gridState,
                 modifier = Modifier
-                    .windowInsetsPadding(
-                        WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-                    )
-                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-            )
-        }
-    ) { paddingValues ->
-        val displayedRecipes = when (currentList) {
-            RecipeList.ADDED -> uiState.recentlyAdded
-            RecipeList.OPENED -> uiState.recentlyOpenedInCategory
-        }
-
-        val showcaseItems = remember(currentShowcaseSection, uiState.recentlyOpened, uiState.favorites, uiState.recentlyAdded) {
-            when (currentShowcaseSection) {
-                ShowcaseSection.RECENTLY_OPENED -> {
-                    if (uiState.recentlyOpened.isNotEmpty()) uiState.recentlyOpened else uiState.recentlyAdded.take(5)
-                }
-                ShowcaseSection.BOOKMARKS -> uiState.favorites
-            }
-        }
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            state = gridState,
-            modifier = Modifier
-                .fillMaxSize()
-                .glassSource(glassState)
-                .tablecloth()
-                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
-            // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
-            contentPadding = PaddingValues(
-                top = paddingValues.calculateTopPadding(),
-                bottom = paddingValues.calculateBottomPadding() + 80.dp
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // 1. Top App Header
-            item(span = { GridItemSpan(2) }, contentType = "header") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Книга рецептов",
-                        modifier = Modifier.weight(1f),
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 34.sp,
-                        color = InkDark
-                    )
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Настройки",
-                            tint = InkDark
-                        )
-                    }
-                }
-            }
-
-            // 2. Showcase Header with Sections for Recently Opened and Bookmarks
-            item(span = { GridItemSpan(2) }, contentType = "showcase") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                ) {
+                    .fillMaxSize()
+                    .glassSource(glassState)
+                    .tablecloth()
+                    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
+                // Recipes scroll under the status bar and the glass switch, but the last ones can be raised above it
+                contentPadding = PaddingValues(
+                    top = paddingValues.calculateTopPadding(),
+                    bottom = paddingValues.calculateBottomPadding() + 80.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // 1. Top App Header
+                item(span = { GridItemSpan(2) }, contentType = "header") {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ShowcaseTabButton(
-                            title = "Недавние",
-                            isSelected = currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED,
-                            count = uiState.recentlyOpened.size,
-                            onClick = {
-                                if (currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED) {
-                                    coroutineScope.launch { recentlyOpenedListState.animateScrollToItem(0) }
-                                } else {
-                                    currentShowcaseSection = ShowcaseSection.RECENTLY_OPENED
-                                }
-                            }
+                        Text(
+                            text = "Книга рецептов",
+                            modifier = Modifier.weight(1f),
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 34.sp,
+                            color = InkDark
                         )
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(
+                                imageVector = Icons.Outlined.Settings,
+                                contentDescription = "Настройки",
+                                tint = InkDark
+                            )
+                        }
+                    }
+                }
 
-                        ShowcaseTabButton(
-                            title = "Избранное",
-                            isSelected = currentShowcaseSection == ShowcaseSection.BOOKMARKS,
-                            count = uiState.favorites.size,
-                            onClick = {
-                                if (currentShowcaseSection == ShowcaseSection.BOOKMARKS) {
-                                    coroutineScope.launch { bookmarksListState.animateScrollToItem(0) }
-                                } else {
-                                    currentShowcaseSection = ShowcaseSection.BOOKMARKS
+                // 2. Showcase Header with Sections for Recently Opened and Bookmarks
+                item(span = { GridItemSpan(2) }, contentType = "showcase") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ShowcaseTabButton(
+                                title = "Недавние",
+                                isSelected = currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED,
+                                count = uiState.recentlyOpened.size,
+                                onClick = {
+                                    if (currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED) {
+                                        coroutineScope.launch { recentlyOpenedListState.animateScrollToItem(0) }
+                                    } else {
+                                        currentShowcaseSection = ShowcaseSection.RECENTLY_OPENED
+                                    }
+                                }
+                            )
+
+                            ShowcaseTabButton(
+                                title = "Избранное",
+                                isSelected = currentShowcaseSection == ShowcaseSection.BOOKMARKS,
+                                count = uiState.favorites.size,
+                                onClick = {
+                                    if (currentShowcaseSection == ShowcaseSection.BOOKMARKS) {
+                                        coroutineScope.launch { bookmarksListState.animateScrollToItem(0) }
+                                    } else {
+                                        currentShowcaseSection = ShowcaseSection.BOOKMARKS
+                                    }
+                                }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        if (showcaseItems.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(130.dp)
+                                    .dashedBorder(
+                                        color = DottedBorderColor,
+                                        strokeWidth = 1.5.dp,
+                                        cornerRadius = 12.dp
+                                    )
+                                    .background(BakedMilk.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED) {
+                                        "Здесь появятся недавно открытые рецепты"
+                                    } else {
+                                        "Добавляйте рецепты в избранное, чтобы они были под рукой"
+                                    },
+                                    fontFamily = HandwrittenFamily,
+                                    fontSize = 16.sp,
+                                    color = InkWashed,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        } else {
+                            // Horizontal LazyRow of Polaroid cards
+                            LazyRow(
+                                state = currentShowcaseListState,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(215.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                items(
+                                    items = showcaseItems,
+                                    key = { "${currentShowcaseSection.name}_${it.recipe.rid}" },
+                                    contentType = { "showcase_polaroid" }
+                                ) { details ->
+                                    ShowcasePolaroidCard(
+                                        recipe = details.recipe,
+                                        onClick = { onRecipeClick(details.recipe.rid) }
+                                    )
                                 }
                             }
+                        }
+                    }
+                }
+
+                // 3. Search Bar above list of categories/tags
+                item(span = { GridItemSpan(2) }, contentType = "search_bar") {
+                    RecipeSearchBar(
+                        query = uiState.searchQuery,
+                        onQueryChange = viewModel::onSearchQueryChanged,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+
+                // 4. Button that opens the category menu
+                item(span = { GridItemSpan(2) }, contentType = "categories") {
+                    if (uiState.categories.isNotEmpty()) {
+                        // The item takes the whole width, and the button only as much as it needs
+                        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            GlassMenuButton(
+                                state = categoryMenuState,
+                                text = uiState.selectedCategory ?: ALL_CATEGORIES,
+                                isActive = uiState.selectedCategory != null,
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    categoryMenuState.isExpanded = true
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // 5. Title of the current list with Decorative Stroke
+                item(span = { GridItemSpan(2) }, contentType = "section_title") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+                    ) {
+                        Text(
+                            text = currentList.title,
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 28.sp,
+                            color = InkDark
+                        )
+                        val strokeColor = accentColor
+                        // Decorative hand-drawn stroke flourish cached once per measurement
+                        Spacer(
+                            modifier = Modifier
+                                .width(190.dp)
+                                .height(8.dp)
+                                .padding(top = 2.dp)
+                                .drawWithCache {
+                                    val path = Path().apply {
+                                        moveTo(2f, size.height * 0.65f)
+                                        quadraticTo(
+                                            size.width * 0.45f,
+                                            1f,
+                                            size.width * 0.82f,
+                                            size.height * 0.8f
+                                        )
+                                        quadraticTo(
+                                            size.width * 0.94f,
+                                            size.height * 0.4f,
+                                            size.width,
+                                            size.height * 0.65f
+                                        )
+                                    }
+                                    val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                                    onDrawBehind {
+                                        drawPath(
+                                            path = path,
+                                            color = strokeColor,
+                                            style = stroke
+                                        )
+                                    }
+                                }
                         )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    if (showcaseItems.isEmpty()) {
-                        Box(
+                // 6. Vertical Grid Items (2 columns)
+                if (displayedRecipes.isEmpty()) {
+                    item(span = { GridItemSpan(2) }, contentType = "empty_search_state") {
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(130.dp)
-                                .dashedBorder(
-                                    color = DottedBorderColor,
-                                    strokeWidth = 1.5.dp,
-                                    cornerRadius = 12.dp
-                                )
-                                .background(BakedMilk.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
-                            contentAlignment = Alignment.Center
+                                .padding(vertical = 36.dp, horizontal = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            Icon(
+                                imageVector = Icons.Outlined.RestaurantMenu,
+                                contentDescription = null,
+                                tint = accentColor.copy(alpha = 0.45f),
+                                modifier = Modifier.size(60.dp)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = if (currentShowcaseSection == ShowcaseSection.RECENTLY_OPENED) {
-                                    "Здесь появятся недавно открытые рецепты"
-                                } else {
-                                    "Добавляйте рецепты в избранное, чтобы они были под рукой"
+                                text = when {
+                                    uiState.searchQuery.isNotBlank() ->
+                                        "Рецепты по запросу «${uiState.searchQuery}» не найдены"
+                                    currentList == RecipeList.OPENED && uiState.selectedCategory != null ->
+                                        "В категории «${uiState.selectedCategory}» нет недавно открытых рецептов"
+                                    currentList == RecipeList.OPENED -> "Нет недавно открытых рецептов"
+                                    uiState.selectedCategory != null ->
+                                        "В категории «${uiState.selectedCategory}» пока нет рецептов"
+                                    else -> "Ваша кулинарная книга пока пуста"
+                                },
+                                fontFamily = HandwrittenFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 22.sp,
+                                color = InkDark,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = when {
+                                    uiState.searchQuery.isNotBlank() -> "Попробуйте изменить поисковый запрос"
+                                    currentList == RecipeList.OPENED -> "Откройте любой рецепт, и он появится здесь"
+                                    uiState.selectedCategory != null -> "Добавьте рецепт или выберите другую категорию"
+                                    else -> "Запишите свой первый семейный рецепт!"
                                 },
                                 fontFamily = HandwrittenFamily,
                                 fontSize = 16.sp,
                                 color = InkWashed,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(16.dp)
+                                textAlign = TextAlign.Center
                             )
-                        }
-                    } else {
-                        // Horizontal LazyRow of Polaroid cards
-                        LazyRow(
-                            state = currentShowcaseListState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(215.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            items(
-                                items = showcaseItems,
-                                key = { "${currentShowcaseSection.name}_${it.recipe.rid}" },
-                                contentType = { "showcase_polaroid" }
-                            ) { details ->
-                                ShowcasePolaroidCard(
-                                    recipe = details.recipe,
-                                    onClick = { onRecipeClick(details.recipe.rid) }
-                                )
+
+                            if (uiState.searchQuery.isBlank() && currentList == RecipeList.ADDED) {
+                                Spacer(modifier = Modifier.height(18.dp))
+                                Button(
+                                    onClick = onAddRecipeClick,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = accentColor
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "Добавить рецепт",
+                                        fontFamily = HandwrittenFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 17.sp,
+                                        color = Color.White
+                                    )
+                                }
                             }
                         }
                     }
-                }
-            }
-
-            // 3. Search Bar above list of categories/tags
-            item(span = { GridItemSpan(2) }, contentType = "search_bar") {
-                RecipeSearchBar(
-                    query = uiState.searchQuery,
-                    onQueryChange = viewModel::onSearchQueryChanged,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                )
-            }
-
-            // 4. Category Chips Row
-            item(span = { GridItemSpan(2) }, contentType = "categories") {
-                val categoriesList = remember(uiState.recentlyAdded) {
-                    val dynamicCategories = uiState.recentlyAdded.flatMap { details ->
-                        listOf(translateCategoryToRussian(details.recipe.category)) + details.tags.map { translateCategoryToRussian(it.name) }
-                    }.filter { it.isNotBlank() }
-                    (StandardCategories + dynamicCategories).distinctBy { it.lowercase().trim() }
-                }
-
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(46.dp)
-                        .padding(top = 2.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                } else {
                     items(
-                        items = categoriesList,
-                        key = { it },
-                        contentType = { "category_chip" }
-                    ) { category ->
-                        CategoryChip(
-                            category = category,
-                            isSelected = uiState.selectedCategory.equals(category, ignoreCase = true),
-                            onClick = { viewModel.onCategorySelected(category) },
-                            width = chipWidth
+                        items = displayedRecipes,
+                        key = { it.recipe.rid },
+                        contentType = { "recipe_grid_card" }
+                    ) { item ->
+                        RecipeGridCard(
+                            recipe = item.recipe,
+                            onRecipeClick = { onRecipeClick(item.recipe.rid) },
+                            onToggleFavorite = { isFav ->
+                                viewModel.onToggleFavorite(item.recipe.rid, isFav)
+                            },
+                            modifier = Modifier.padding(
+                                start = 12.dp,
+                                end = 12.dp
+                            )
                         )
                     }
-                }
-            }
-
-            // 5. Title of the current list with Decorative Stroke
-            item(span = { GridItemSpan(2) }, contentType = "section_title") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
-                ) {
-                    Text(
-                        text = currentList.title,
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
-                        color = InkDark
-                    )
-                    val strokeColor = accentColor
-                    // Decorative hand-drawn stroke flourish cached once per measurement
-                    Spacer(
-                        modifier = Modifier
-                            .width(190.dp)
-                            .height(8.dp)
-                            .padding(top = 2.dp)
-                            .drawWithCache {
-                                val path = Path().apply {
-                                    moveTo(2f, size.height * 0.65f)
-                                    quadraticTo(
-                                        size.width * 0.45f,
-                                        1f,
-                                        size.width * 0.82f,
-                                        size.height * 0.8f
-                                    )
-                                    quadraticTo(
-                                        size.width * 0.94f,
-                                        size.height * 0.4f,
-                                        size.width,
-                                        size.height * 0.65f
-                                    )
-                                }
-                                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                                onDrawBehind {
-                                    drawPath(
-                                        path = path,
-                                        color = strokeColor,
-                                        style = stroke
-                                    )
-                                }
-                            }
-                    )
-                }
-            }
-
-            // 6. Vertical Grid Items (2 columns)
-            if (displayedRecipes.isEmpty()) {
-                item(span = { GridItemSpan(2) }, contentType = "empty_search_state") {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 36.dp, horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.RestaurantMenu,
-                            contentDescription = null,
-                            tint = accentColor.copy(alpha = 0.45f),
-                            modifier = Modifier.size(60.dp)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = when {
-                                uiState.searchQuery.isNotBlank() ->
-                                    "Рецепты по запросу «${uiState.searchQuery}» не найдены"
-                                currentList == RecipeList.OPENED && uiState.selectedCategory != null ->
-                                    "В категории «${uiState.selectedCategory}» нет недавно открытых рецептов"
-                                currentList == RecipeList.OPENED -> "Нет недавно открытых рецептов"
-                                uiState.selectedCategory != null ->
-                                    "В категории «${uiState.selectedCategory}» пока нет рецептов"
-                                else -> "Ваша кулинарная книга пока пуста"
-                            },
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            color = InkDark,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = when {
-                                uiState.searchQuery.isNotBlank() -> "Попробуйте изменить поисковый запрос"
-                                currentList == RecipeList.OPENED -> "Откройте любой рецепт, и он появится здесь"
-                                uiState.selectedCategory != null -> "Добавьте рецепт или выберите другую категорию"
-                                else -> "Запишите свой первый семейный рецепт!"
-                            },
-                            fontFamily = HandwrittenFamily,
-                            fontSize = 16.sp,
-                            color = InkWashed,
-                            textAlign = TextAlign.Center
-                        )
-
-                        if (uiState.searchQuery.isBlank() && currentList == RecipeList.ADDED) {
-                            Spacer(modifier = Modifier.height(18.dp))
-                            Button(
-                                onClick = onAddRecipeClick,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = accentColor
-                                ),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Добавить рецепт",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 17.sp,
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                items(
-                    items = displayedRecipes,
-                    key = { it.recipe.rid },
-                    contentType = { "recipe_grid_card" }
-                ) { item ->
-                    RecipeGridCard(
-                        recipe = item.recipe,
-                        onRecipeClick = { onRecipeClick(item.recipe.rid) },
-                        onToggleFavorite = { isFav ->
-                            viewModel.onToggleFavorite(item.recipe.rid, isFav)
-                        },
-                        modifier = Modifier.padding(
-                            start = 12.dp,
-                            end = 12.dp
-                        )
-                    )
                 }
             }
         }
+
+        val categoryOptions = listOf(ALL_CATEGORIES) + uiState.categories
+        // Not found means that all categories are shown, and that is the first option
+        val selectedOption = uiState.categories
+            .indexOfFirst { it.equals(uiState.selectedCategory, ignoreCase = true) } + 1
+        val systemBars = WindowInsets.systemBars.asPaddingValues()
+        GlassMenu(
+            state = categoryMenuState,
+            title = "Категории",
+            options = categoryOptions,
+            selectedIndex = selectedOption,
+            onSelect = { index ->
+                if (index != selectedOption) viewModel.onCategorySelected(uiState.categories.getOrNull(index - 1))
+            },
+            glassState = glassState,
+            safeArea = PaddingValues(
+                top = systemBars.calculateTopPadding() + 8.dp,
+                bottom = systemBars.calculateBottomPadding() + BottomSwitchSpace
+            )
+        )
     }
 }
 

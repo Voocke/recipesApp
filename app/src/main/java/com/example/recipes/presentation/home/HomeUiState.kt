@@ -10,6 +10,8 @@ data class HomeUiState(
     val recentlyOpenedInCategory: List<RecipeFullDetails> = emptyList(),
     val favorites: List<RecipeFullDetails> = emptyList(),
     val recentlyAdded: List<RecipeFullDetails> = emptyList(),
+    /** Categories that have recipes. */
+    val categories: List<String> = emptyList(),
     val selectedCategory: String? = null,
     val searchQuery: String = "",
     val isLoading: Boolean = false

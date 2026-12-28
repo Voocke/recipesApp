@@ -25,10 +25,9 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.PaperCream
-
-private val BlurRadius = 6.dp
 
 /** Width of the curved edge that bends the content. */
 private val BevelWidth = 16.dp
@@ -57,7 +56,7 @@ internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTi
         }
         .clip(shape)
         .drawWithCache {
-            lensLayer.renderEffect = lensEffect(lensShader, shape, tintColor).asComposeRenderEffect()
+            lensLayer.renderEffect = lensEffect(lensShader, shape, tintColor, tint.liquidBlur).asComposeRenderEffect()
             onDrawBehind {
                 drawThroughLens(lensLayer, state.contentLayer, contentOffset)
             }
@@ -83,7 +82,8 @@ private fun DrawScope.drawThroughLens(
 private fun CacheDrawScope.lensEffect(
     shader: RuntimeShader,
     shape: Shape,
-    tint: Color
+    tint: Color,
+    blur: Dp
 ): RenderEffect {
     val outline = shape.createOutline(size, layoutDirection, this)
     val cornerRadius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
@@ -100,7 +100,7 @@ private fun CacheDrawScope.lensEffect(
         "tint", tint.red, tint.green, tint.blue, tint.alpha
     )
 
-    val blurRadius = BlurRadius.toPx()
+    val blurRadius = blur.toPx()
     return RenderEffect.createChainEffect(
         RenderEffect.createRuntimeShaderEffect(shader, "content"),
         RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP)
