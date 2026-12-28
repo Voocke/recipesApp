@@ -16,7 +16,6 @@ class NavigationAndScreensTest {
         assertEquals("recipe_detail/{recipeId}", Screen.RecipeDetail.route)
         assertEquals("recipeId", Screen.RecipeDetail.ARG_RECIPE_ID)
         assertEquals("settings", Screen.Settings.route)
-        assertEquals("shopping", Screen.Shopping.route)
         assertEquals("cooking/42/6", Screen.Cooking.createRoute(42L, 6))
     }
 

@@ -41,7 +41,6 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -146,7 +145,6 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onRecipeClick: (Long) -> Unit,
     onAddRecipeClick: () -> Unit,
-    onShoppingClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -175,10 +173,13 @@ fun HomeScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddRecipeClick,
-                containerColor = Terracotta,
+                // Tinted so that the main action stays visible on the light page
+                modifier = Modifier.glass(hazeState, CircleShape, tint = Terracotta.copy(alpha = 0.75f)),
+                containerColor = Color.Transparent,
                 contentColor = Color.White,
                 shape = CircleShape,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp)
+                // A shadow would show through the glass
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
@@ -251,13 +252,6 @@ fun HomeScreen(
                         fontSize = 34.sp,
                         color = InkDark
                     )
-                    IconButton(onClick = onShoppingClick) {
-                        Icon(
-                            imageVector = Icons.Outlined.ShoppingCart,
-                            contentDescription = "Список покупок",
-                            tint = InkDark
-                        )
-                    }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
@@ -765,7 +759,7 @@ private fun RecipeGridCard(
                     Icon(
                         imageVector = if (recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                         contentDescription = "В избранное",
-                        tint = if (recipe.isFavorite) Terracotta else InkDark,
+                        tint = InkDark,
                         modifier = Modifier.size(18.dp)
                     )
                 }

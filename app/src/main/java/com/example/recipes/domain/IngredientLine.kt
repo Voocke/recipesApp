@@ -20,22 +20,9 @@ class IngredientLine private constructor(
     val quantityRange: IntRange? =
         if (amount == null) null else before.length until before.length + quantity.length
 
-    private val name: String =
-        (before.trimEnd(' ', ':', '-', '–', '—', '(') + after).trim().lowercase()
-
     fun scaledBy(factor: Double): IngredientLine {
         if (amount == null || factor == 1.0) return this
         return withAmount(amount.start * factor..amount.endInclusive * factor)
-    }
-
-    /** Adds up two lines about the same product, or returns null if they can't be combined. */
-    fun combinedWith(other: IngredientLine): IngredientLine? {
-        if (name != other.name || measure != other.measure) return null
-        if (amount == null && other.amount == null) return this
-        if (amount == null || other.amount == null) return null
-        return withAmount(
-            amount.start + other.amount.start..amount.endInclusive + other.amount.endInclusive
-        )
     }
 
     private fun withAmount(newAmount: ClosedRange<Double>): IngredientLine {

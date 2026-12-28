@@ -10,7 +10,6 @@ import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.local.relations.RecipeWithTags
 import com.example.recipes.data.repository.RecipeRepository
-import com.example.recipes.data.repository.ShoppingListRepository
 import com.example.recipes.presentation.add_recipe.AddRecipeUiState
 import com.example.recipes.presentation.add_recipe.AddRecipeViewModel
 import com.example.recipes.presentation.detail.RecipeDetailUiState
@@ -43,9 +42,7 @@ class ViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var fakeRecipeDao: FakeRecipeDao
     private lateinit var fakeTagDao: FakeTagDao
-    private lateinit var fakeShoppingDao: FakeShoppingDao
     private lateinit var repository: RecipeRepository
-    private lateinit var shoppingList: ShoppingListRepository
 
     @Before
     fun setUp() {
@@ -53,8 +50,6 @@ class ViewModelTest {
         fakeRecipeDao = FakeRecipeDao()
         fakeTagDao = FakeTagDao()
         repository = RecipeRepository(fakeRecipeDao, fakeTagDao)
-        fakeShoppingDao = FakeShoppingDao()
-        shoppingList = ShoppingListRepository(fakeShoppingDao)
     }
 
     @After
@@ -522,7 +517,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        val detailViewModel = RecipeDetailViewModel(repository)
         detailViewModel.loadRecipe(55L)
 
         val state = detailViewModel.uiState.value
@@ -547,7 +542,7 @@ class ViewModelTest {
     }
 
     @Test
-    fun testServingsScaleIngredientsAndShoppingList() = runTest {
+    fun testServingsScaleIngredients() = runTest {
         fakeRecipeDao.addSample(
             createSampleRecipe(
                 id = 56L,
@@ -559,16 +554,12 @@ class ViewModelTest {
                 )
             )
         )
-        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        val detailViewModel = RecipeDetailViewModel(repository)
         detailViewModel.loadRecipe(56L)
         assertEquals(2, detailViewModel.uiState.value.servings)
 
         detailViewModel.changeServings(4)
         assertTrue(detailViewModel.getShareText().contains("400 г муки"))
-
-        // The checked ingredient is already at home
-        detailViewModel.addToShoppingList()
-        assertEquals(listOf("400 г муки"), fakeShoppingDao.getUnchecked().map { it.text })
     }
 
     @Test
@@ -583,7 +574,7 @@ class ViewModelTest {
                 )
             )
         )
-        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        val detailViewModel = RecipeDetailViewModel(repository)
         detailViewModel.loadRecipe(57L)
         assertEquals(2, detailViewModel.uiState.value.checkedCount)
 
@@ -602,7 +593,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        val detailViewModel = RecipeDetailViewModel(repository)
         detailViewModel.loadRecipe(77L)
         assertFalse(detailViewModel.uiState.value.recipe!!.recipe.isFavorite)
 
@@ -634,7 +625,7 @@ class ViewModelTest {
         )
         fakeRecipeDao.addSample(recipe)
 
-        val detailViewModel = RecipeDetailViewModel(repository, shoppingList)
+        val detailViewModel = RecipeDetailViewModel(repository)
         detailViewModel.loadRecipe(99L)
 
         val shareText = detailViewModel.getShareText()

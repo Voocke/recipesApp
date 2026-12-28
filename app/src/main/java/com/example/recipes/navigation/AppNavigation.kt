@@ -13,7 +13,6 @@ import com.example.recipes.presentation.cooking.CookingScreen
 import com.example.recipes.presentation.detail.RecipeDetailScreen
 import com.example.recipes.presentation.home.HomeScreen
 import com.example.recipes.presentation.settings.SettingsScreen
-import com.example.recipes.presentation.shopping.ShoppingListScreen
 
 /**
  * Destinations for the application.
@@ -34,7 +33,6 @@ sealed class Screen(val route: String) {
         const val ARG_SERVINGS = "servings"
         fun createRoute(recipeId: Long, servings: Int): String = "cooking/$recipeId/$servings"
     }
-    data object Shopping : Screen("shopping")
     data object Settings : Screen("settings")
 }
 
@@ -53,10 +51,6 @@ fun AppNavigation(
             navController.popBackStack()
     }
 
-    fun openShoppingList() {
-        navController.navigate(Screen.Shopping.route) { launchSingleTop = true }
-    }
-
     NavHost(
         navController = navController,
         startDestination = Screen.Home.route,
@@ -70,7 +64,6 @@ fun AppNavigation(
                 onAddRecipeClick = {
                     navController.navigate(Screen.AddRecipe.route)
                 },
-                onShoppingClick = { openShoppingList() },
                 onSettingsClick = {
                     navController.navigate(Screen.Settings.route) { launchSingleTop = true }
                 }
@@ -80,12 +73,6 @@ fun AppNavigation(
         composable(route = Screen.Settings.route) {
             SettingsScreen(
                 onNavigateBack = { navigateBack(from = Screen.Settings) }
-            )
-        }
-
-        composable(route = Screen.Shopping.route) {
-            ShoppingListScreen(
-                onNavigateBack = { navigateBack(from = Screen.Shopping) }
             )
         }
 
@@ -132,8 +119,7 @@ fun AppNavigation(
                     navController.navigate(Screen.Cooking.createRoute(recipeId, servings)) {
                         launchSingleTop = true
                     }
-                },
-                onOpenShoppingList = { openShoppingList() }
+                }
             )
         }
 

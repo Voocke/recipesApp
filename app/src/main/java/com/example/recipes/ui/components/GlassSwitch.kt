@@ -2,6 +2,7 @@ package com.example.recipes.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,9 @@ import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.Terracotta
 import dev.chrisbanes.haze.HazeState
 
+/** Softer than the default 1500, so the thumb visibly slides. */
+private const val SLIDE_STIFFNESS = 600f
+
 /**
  * Glass capsule with a thumb that slides to the selected option.
  *
@@ -44,6 +48,7 @@ fun GlassSwitch(
 ) {
     val thumbPosition by animateFloatAsState(
         targetValue = selectedIndex.toFloat(),
+        animationSpec = spring(stiffness = SLIDE_STIFFNESS),
         label = "thumbPosition"
     )
 
@@ -68,6 +73,7 @@ fun GlassSwitch(
             val isSelected = index == selectedIndex
             val textColor by animateColorAsState(
                 targetValue = if (isSelected) Color.White else InkDark,
+                animationSpec = spring(stiffness = SLIDE_STIFFNESS),
                 label = "optionTextColor"
             )
             Box(

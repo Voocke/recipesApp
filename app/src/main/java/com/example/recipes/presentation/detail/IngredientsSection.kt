@@ -1,26 +1,18 @@
 package com.example.recipes.presentation.detail
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +41,6 @@ fun IngredientsSection(
     onServingsChange: (Int) -> Unit,
     onCheckedChange: (ingredientId: Long, isChecked: Boolean) -> Unit,
     onResetChecks: () -> Unit,
-    onAddToShoppingList: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val ingredients = uiState.recipe?.ingredients.orEmpty()
@@ -107,28 +98,6 @@ fun IngredientsSection(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        }
-
-        OutlinedButton(
-            onClick = onAddToShoppingList,
-            enabled = uiState.checkedCount < uiState.totalIngredientsCount,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            shape = SectionShape,
-            border = BorderStroke(1.5.dp, DottedBorderColor),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Terracotta)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.ShoppingCart,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = if (hasChecked) "Остальное в список покупок" else "В список покупок",
-                style = ScriptLabel
-            )
         }
     }
 }

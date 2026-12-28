@@ -3,31 +3,22 @@ package com.example.recipes.presentation.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipes.data.repository.RecipeRepository
-import com.example.recipes.data.repository.ShoppingListRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class RecipeDetailViewModel @Inject constructor(
-    private val repository: RecipeRepository,
-    private val shoppingList: ShoppingListRepository
+    private val repository: RecipeRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecipeDetailUiState())
     val uiState: StateFlow<RecipeDetailUiState> = _uiState.asStateFlow()
-
-    private val _addedToShopping = Channel<Unit>(Channel.CONFLATED)
-    /** Emits once each time ingredients are added to the shopping list. */
-    val addedToShopping: Flow<Unit> = _addedToShopping.receiveAsFlow()
 
     private var loadRecipeJob: Job? = null
 
@@ -85,22 +76,6 @@ class RecipeDetailViewModel @Inject constructor(
 
     fun changeServings(servings: Int) {
         _uiState.update { it.copy(chosenServings = servings.coerceIn(1, MAX_SERVINGS)) }
-    }
-
-    /**
-     * Adds ingredients that are not checked off yet, in amounts for the chosen servings.
-     */
-    fun addToShoppingList() {
-        val state = _uiState.value
-        val lines = state.recipe?.ingredients.orEmpty()
-            .filter { !it.isChecked }
-            .sortedBy { it.orderIndex }
-            .map { state.lineFor(it).text }
-
-        viewModelScope.launch {
-            shoppingList.add(lines)
-            _addedToShopping.send(Unit)
-        }
     }
 
     /**

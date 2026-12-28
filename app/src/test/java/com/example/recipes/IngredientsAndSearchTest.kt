@@ -4,17 +4,15 @@ import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
-import com.example.recipes.data.repository.ShoppingListRepository
 import com.example.recipes.domain.IngredientLine
 import com.example.recipes.domain.matchesSearch
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class CookingAndShoppingTest {
+class IngredientsAndSearchTest {
 
     private fun scale(text: String, factor: Double) = IngredientLine.parse(text).scaledBy(factor).text
 
@@ -52,32 +50,6 @@ class CookingAndShoppingTest {
     fun leavesLineUnchangedWhenThereIsNothingToScale() {
         assertEquals("Соль по вкусу", scale("Соль по вкусу", 3.0))
         assertEquals("1/2 ч. л. соли", scale("1/2 ч. л. соли", 1.0))
-    }
-
-    @Test
-    fun shoppingListSumsSameProducts() = runTest {
-        val dao = FakeShoppingDao()
-        val shoppingList = ShoppingListRepository(dao)
-
-        shoppingList.add(listOf("200 г муки", "Соль", "3 яйца"))
-        shoppingList.add(listOf("300 г муки", "соль", "1 стакан муки"))
-
-        assertEquals(
-            listOf("500 г муки", "Соль", "3 яйца", "1 стакан муки"),
-            dao.getUnchecked().map { it.text }
-        )
-    }
-
-    @Test
-    fun shoppingListDoesNotAddToBoughtProducts() = runTest {
-        val dao = FakeShoppingDao()
-        val shoppingList = ShoppingListRepository(dao)
-        shoppingList.add(listOf("200 г муки"))
-        shoppingList.setChecked(dao.getUnchecked().single(), true)
-
-        shoppingList.add(listOf("300 г муки"))
-
-        assertEquals(listOf("300 г муки"), dao.getUnchecked().map { it.text })
     }
 
     @Test

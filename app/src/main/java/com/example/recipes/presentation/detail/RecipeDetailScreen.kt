@@ -39,9 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +64,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.presentation.home.formatCookingTime
-import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.RecipeParamPill
 import com.example.recipes.ui.components.StickyNote
 import com.example.recipes.ui.components.WavyCutShape
@@ -112,7 +108,6 @@ fun RecipeDetailScreen(
     modifier: Modifier = Modifier,
     onEditRecipe: () -> Unit = {},
     onStartCooking: (servings: Int) -> Unit = {},
-    onOpenShoppingList: () -> Unit = {},
     viewModel: RecipeDetailViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -122,25 +117,11 @@ fun RecipeDetailScreen(
         viewModel.loadRecipe(recipeId)
     }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val hazeState = remember { HazeState() }
-    LaunchedEffect(viewModel) {
-        viewModel.addedToShopping.collect {
-            val result = snackbarHostState.showSnackbar(
-                message = "Добавлено в список покупок",
-                actionLabel = "Открыть",
-                duration = SnackbarDuration.Short
-            )
-            if (result == SnackbarResult.ActionPerformed) onOpenShoppingList()
-        }
-    }
-
     val details = uiState.recipe
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
-        snackbarHost = { GlassSnackbarHost(snackbarHostState, hazeState) },
         bottomBar = {
             if (details != null) {
                 Surface(
@@ -220,7 +201,6 @@ fun RecipeDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState)
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
             ) {
@@ -402,7 +382,7 @@ fun RecipeDetailScreen(
                     }
                 }
 
-                // 3. Block «Ingredients»: servings, checklist, and shopping list
+                // 3. Block «Ingredients»: servings and checklist
                 if (details.ingredients.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(22.dp))
                     IngredientsSection(
@@ -410,7 +390,6 @@ fun RecipeDetailScreen(
                         onServingsChange = viewModel::changeServings,
                         onCheckedChange = viewModel::toggleIngredient,
                         onResetChecks = viewModel::uncheckAllIngredients,
-                        onAddToShoppingList = viewModel::addToShoppingList,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
