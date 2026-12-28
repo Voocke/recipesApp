@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.TableclothStripe
 
-private val StripeWidth = 48.dp
+private val StripeWidth = 76.dp
 private val BlurRadius = 8.dp
 
 /** Draws a faint checkered tablecloth behind the content. Its edges are soft on Android 12 and newer. */
