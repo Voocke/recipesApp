@@ -116,7 +116,7 @@ fun SettingsScreen(
                         text = "Настройки",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 26.sp,
+                        fontSize = 24.sp,
                         color = InkDark
                     )
                 },
@@ -160,13 +160,13 @@ fun SettingsScreen(
                                 text = "Кулинарная книга",
                                 fontFamily = HandwrittenFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
+                                fontSize = 24.sp,
                                 color = InkDark
                             )
                             Text(
                                 text = "Всего сохранено рецептов: ${uiState.recipeCount}",
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 17.sp,
+                                fontSize = 18.sp,
                                 color = InkWashed
                             )
                         }
@@ -187,7 +187,7 @@ fun SettingsScreen(
                     text = "Экспорт и импорт рецептов",
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     color = InkDark,
                     modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
                 )
@@ -286,7 +286,7 @@ fun SettingsScreen(
                     text = "Синхронизация",
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     color = InkDark,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                 )
@@ -326,13 +326,13 @@ fun SettingsScreen(
                                     text = "Облачные сервисы",
                                     fontFamily = HandwrittenFamily,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 19.sp,
+                                    fontSize = 20.sp,
                                     color = InkDark
                                 )
                                 Text(
                                     text = "Google Drive, Telegram, WebDAV",
                                     fontFamily = HandwrittenFamily,
-                                    fontSize = 15.sp,
+                                    fontSize = 16.sp,
                                     color = InkWashed
                                 )
                             }
@@ -349,7 +349,7 @@ fun SettingsScreen(
                                 text = "Скоро",
                                 fontFamily = HandwrittenFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
+                                fontSize = 16.sp,
                                 color = accentColor
                             )
                         }

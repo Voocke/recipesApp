@@ -61,7 +61,7 @@ fun RecipeParamPill(
         modifier = modifier
             .background(color = backgroundColor, shape = pillShape)
             .border(width = 1.dp, color = borderColor, shape = pillShape)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
@@ -72,14 +72,14 @@ fun RecipeParamPill(
                 tint = iconTint,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Column {
                 Text(
                     text = value,
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    lineHeight = 19.sp,
+                    fontSize = 18.sp,
+                    lineHeight = 20.sp,
                     color = InkDark
                 )
                 Text(

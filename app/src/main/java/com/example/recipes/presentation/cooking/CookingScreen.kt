@@ -198,7 +198,9 @@ private fun StepProgress(current: Int, total: Int) {
             progress = { current.toFloat() / total },
             modifier = Modifier.fillMaxWidth(),
             color = accentColor,
-            trackColor = DottedBorderColor
+            trackColor = DottedBorderColor,
+            // The dot at the end looks like a stray mark
+            drawStopIndicator = {}
         )
     }
 }

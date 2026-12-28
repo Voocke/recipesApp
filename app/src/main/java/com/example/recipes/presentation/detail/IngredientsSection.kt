@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,17 +104,20 @@ fun IngredientsSection(
 
 @Composable
 private fun ServingsStepper(servings: Int, onServingsChange: (Int) -> Unit) {
+    val buttonColors = IconButtonDefaults.iconButtonColors(contentColor = InkDark)
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(
             onClick = { onServingsChange(servings - 1) },
-            enabled = servings > 1
+            enabled = servings > 1,
+            colors = buttonColors
         ) {
             Icon(imageVector = Icons.Default.Remove, contentDescription = "Меньше порций")
         }
         Text(text = formatServings(servings), style = ScriptLabel, color = InkDark)
         IconButton(
             onClick = { onServingsChange(servings + 1) },
-            enabled = servings < MAX_SERVINGS
+            enabled = servings < MAX_SERVINGS,
+            colors = buttonColors
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = "Больше порций")
         }

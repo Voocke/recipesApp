@@ -235,7 +235,7 @@ fun AddRecipeScreen(
                                 Text(
                                     text = "Изменить фото",
                                     fontFamily = HandwrittenFamily,
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
                                     color = Color.White
                                 )
                             }
@@ -263,7 +263,7 @@ fun AddRecipeScreen(
                             Text(
                                 text = "Нажмите, чтобы выбрать из галереи",
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 14.sp,
+                                fontSize = 16.sp,
                                 color = InkWashed
                             )
                         }
@@ -307,14 +307,14 @@ fun AddRecipeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.End,
                         fontFamily = HandwrittenFamily,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         color = InkWashed
                     )
                 },
                 textStyle = TextStyle(
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     color = InkDark
                 ),
                 singleLine = true,
@@ -423,7 +423,7 @@ fun AddRecipeScreen(
                         Text(
                             text = uiState.category,
                             fontFamily = HandwrittenFamily,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             color = accentColor
                         )
                     }
@@ -482,7 +482,7 @@ fun AddRecipeScreen(
                             text = "${uiState.ingredients.size}",
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
+                            fontSize = 16.sp,
                             color = accentColor
                         )
                     }
@@ -516,7 +516,7 @@ fun AddRecipeScreen(
                             },
                             textStyle = TextStyle(
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 17.sp,
+                                fontSize = 18.sp,
                                 color = InkDark
                             ),
                             singleLine = true,
@@ -568,7 +568,7 @@ fun AddRecipeScreen(
                             text = "+ добавить строку",
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
+                            fontSize = 18.sp,
                             color = accentColor
                         )
                     }
@@ -607,7 +607,7 @@ fun AddRecipeScreen(
                                 color = Color.White,
                                 fontFamily = HandwrittenFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
+                                fontSize = 16.sp
                             )
                         }
 
@@ -624,7 +624,7 @@ fun AddRecipeScreen(
                             },
                             textStyle = TextStyle(
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 17.sp,
+                                fontSize = 18.sp,
                                 color = InkDark
                             ),
                             singleLine = true,
@@ -679,7 +679,7 @@ fun AddRecipeScreen(
                             text = "+ добавить шаг",
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
+                            fontSize = 18.sp,
                             color = accentColor
                         )
                     }
@@ -714,7 +714,7 @@ fun AddRecipeScreen(
                             Text(
                                 text = "Секреты шефа, советы, подача...",
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 17.sp,
+                                fontSize = 18.sp,
                                 color = InkWashed
                             )
                         },
@@ -786,7 +786,7 @@ fun AddRecipeScreen(
                         text = "Удалить рецепт",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp,
+                        fontSize = 20.sp,
                         color = accentColor
                     )
                 }
@@ -928,7 +928,7 @@ private fun MetadataAdjustCard(
                     text = label,
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     color = InkWashed
                 )
             }
@@ -1015,7 +1015,7 @@ private fun MetadataLevelCard(
                     text = label,
                     fontFamily = HandwrittenFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     color = InkWashed
                 )
             }
@@ -1039,9 +1039,9 @@ private fun MetadataLevelCard(
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
-                    text = "нажмите для смены",
+                    text = "Сменить",
                     fontFamily = HandwrittenFamily,
-                    fontSize = 11.sp,
+                    fontSize = 16.sp,
                     color = accentColor
                 )
             }
@@ -1080,7 +1080,7 @@ private fun AddCategoryButton(
                 text = "Добавить",
                 fontFamily = HandwrittenFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 color = accentColor
             )
         }

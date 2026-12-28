@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,14 +24,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -58,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +83,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +100,7 @@ import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.rememberGlassMenuState
+import com.example.recipes.ui.components.statusBarScrim
 import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
@@ -121,10 +128,11 @@ private const val LIST_TITLE_INDEX = 4
 
 /**
  * Formats cooking time into craft compact text, e.g. "1 ч 10 мин", "20 мин".
+ * Returns null when the time is not set.
  */
-fun formatCookingTime(minutes: Int): String {
+fun formatCookingTime(minutes: Int): String? {
     return when {
-        minutes <= 0 -> "15 мин"
+        minutes <= 0 -> null
         minutes >= 60 -> {
             val hours = minutes / 60
             val rem = minutes % 60
@@ -133,6 +141,12 @@ fun formatCookingTime(minutes: Int): String {
         else -> "$minutes мин"
     }
 }
+
+/** Distance from the edges of the screen to the content. */
+private val ScreenMargin = 16.dp
+
+/** Distance between recipe cards. */
+private val CardGap = 12.dp
 
 private const val ALL_CATEGORIES = "Все категории"
 
@@ -166,6 +180,7 @@ fun HomeScreen(
     val recentlyOpenedListState = rememberLazyListState()
     val bookmarksListState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+    val isScrolled by remember { derivedStateOf { gridState.canScrollBackward } }
 
     val currentShowcaseListState = when (currentShowcaseSection) {
         ShowcaseSection.RECENTLY_OPENED -> recentlyOpenedListState
@@ -237,6 +252,7 @@ fun HomeScreen(
                 state = gridState,
                 modifier = Modifier
                     .fillMaxSize()
+                    .statusBarScrim(isVisible = isScrolled)
                     .hazeSource(hazeState)
                     .tablecloth()
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
@@ -245,8 +261,8 @@ fun HomeScreen(
                     top = paddingValues.calculateTopPadding(),
                     bottom = paddingValues.calculateBottomPadding() + 80.dp
                 ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(CardGap),
+                verticalArrangement = Arrangement.spacedBy(CardGap)
             ) {
                 // 1. Top App Header
                 item(span = { GridItemSpan(2) }, contentType = "header") {
@@ -261,7 +277,7 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f),
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 34.sp,
+                            fontSize = 32.sp,
                             color = InkDark
                         )
                         IconButton(onClick = onSettingsClick) {
@@ -276,13 +292,12 @@ fun HomeScreen(
 
                 // 2. Showcase Header with Sections for Recently Opened and Bookmarks
                 item(span = { GridItemSpan(2) }, contentType = "showcase") {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = ScreenMargin)
+                                .selectableGroup(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -315,9 +330,13 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        if (showcaseItems.isEmpty()) {
+                        if (showcaseItems.isEmpty() && uiState.isLoading) {
+                            // About as tall as the cards, so that the page doesn't jump when they load
+                            Spacer(modifier = Modifier.height(215.dp))
+                        } else if (showcaseItems.isEmpty()) {
                             Box(
                                 modifier = Modifier
+                                    .padding(horizontal = ScreenMargin)
                                     .fillMaxWidth()
                                     .height(130.dp)
                                     .dashedBorder(
@@ -345,10 +364,9 @@ fun HomeScreen(
                             // Horizontal LazyRow of Polaroid cards
                             LazyRow(
                                 state = currentShowcaseListState,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(215.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                                // No fixed height: the cards grow with the system font size
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = ScreenMargin, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 items(
@@ -399,6 +417,9 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+                            // The item takes the whole width, and the stroke only as much as the title
+                            .wrapContentWidth(Alignment.Start)
+                            .width(IntrinsicSize.Max)
                     ) {
                         Text(
                             text = currentList.title,
@@ -411,7 +432,7 @@ fun HomeScreen(
                         // Decorative hand-drawn stroke flourish cached once per measurement
                         Spacer(
                             modifier = Modifier
-                                .width(190.dp)
+                                .fillMaxWidth()
                                 .height(8.dp)
                                 .padding(top = 2.dp)
                                 .drawWithCache {
@@ -444,7 +465,7 @@ fun HomeScreen(
                 }
 
                 // 6. Vertical Grid Items (2 columns)
-                if (displayedRecipes.isEmpty()) {
+                if (displayedRecipes.isEmpty() && !uiState.isLoading) {
                     item(span = { GridItemSpan(2) }, contentType = "empty_search_state") {
                         Column(
                             modifier = Modifier
@@ -472,7 +493,7 @@ fun HomeScreen(
                                 },
                                 fontFamily = HandwrittenFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
+                                fontSize = 24.sp,
                                 color = InkDark,
                                 textAlign = TextAlign.Center
                             )
@@ -510,7 +531,7 @@ fun HomeScreen(
                                         text = "Добавить рецепт",
                                         fontFamily = HandwrittenFamily,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 17.sp,
+                                        fontSize = 18.sp,
                                         color = Color.White
                                     )
                                 }
@@ -518,11 +539,12 @@ fun HomeScreen(
                         }
                     }
                 } else {
-                    items(
+                    itemsIndexed(
                         items = displayedRecipes,
-                        key = { it.recipe.rid },
-                        contentType = { "recipe_grid_card" }
-                    ) { item ->
+                        key = { _, item -> item.recipe.rid },
+                        contentType = { _, _ -> "recipe_grid_card" }
+                    ) { index, item ->
+                        val isInFirstColumn = index % 2 == 0
                         RecipeGridCard(
                             recipe = item.recipe,
                             onRecipeClick = { onRecipeClick(item.recipe.rid) },
@@ -530,8 +552,8 @@ fun HomeScreen(
                                 viewModel.onToggleFavorite(item.recipe.rid, isFav)
                             },
                             modifier = Modifier.padding(
-                                start = 12.dp,
-                                end = 12.dp
+                                start = if (isInFirstColumn) ScreenMargin else 0.dp,
+                                end = if (isInFirstColumn) 0.dp else ScreenMargin
                             )
                         )
                     }
@@ -603,7 +625,7 @@ fun RecipeSearchBar(
         textStyle = TextStyle(
             fontFamily = HandwrittenFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 19.sp,
+            fontSize = 20.sp,
             color = InkDark
         ),
         singleLine = true,
@@ -637,7 +659,7 @@ private fun ShowcaseTabButton(
             .clip(TabShape)
             .background(bgColor, TabShape)
             .then(borderModifier)
-            .clickable(onClick = onClick)
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -646,7 +668,7 @@ private fun ShowcaseTabButton(
                 text = title,
                 fontFamily = HandwrittenFamily,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                fontSize = 17.sp,
+                fontSize = 18.sp,
                 color = textColor
             )
             if (count > 0) {
@@ -661,7 +683,7 @@ private fun ShowcaseTabButton(
                         text = "$count",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         color = textColor
                     )
                 }
@@ -710,29 +732,26 @@ private fun ShowcasePolaroidCard(
                 color = InkDark
             )
 
-            val formattedTime = remember(recipe.cookingTime) { formatCookingTime(recipe.cookingTime) }
+            val subtitle = remember(recipe.category, recipe.cookingTime) {
+                listOfNotNull(recipe.category.ifBlank { null }, formatCookingTime(recipe.cookingTime))
+                    .joinToString(" • ")
+            }
             Text(
-                text = "${recipe.category} • $formattedTime",
+                text = subtitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 fontFamily = HandwrittenFamily,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 color = InkWashed
             )
         }
 
-        // Scotch tape strips at the top corners
+        // One strip: two would run into the strips of the next card
         ScotchTape(
             rotationDegrees = -25f,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .offset(x = (-10).dp, y = (-4).dp)
-                .size(48.dp, 16.dp)
-        )
-
-        ScotchTape(
-            rotationDegrees = 25f,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 10.dp, y = (-4).dp)
                 .size(48.dp, 16.dp)
         )
     }
@@ -809,6 +828,8 @@ private fun RecipeGridCard(
                 // Category badge
                 Box(
                     modifier = Modifier
+                        // A long category gets shorter, the time always fits
+                        .weight(1f, fill = false)
                         .clip(CategoryBadgeShape)
                         .background(accentColor.copy(alpha = 0.1f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -817,28 +838,33 @@ private fun RecipeGridCard(
                         text = recipe.category,
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = accentColor
                     )
                 }
 
                 // Time with clock icon
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Schedule,
-                        contentDescription = "Время приготовления",
-                        tint = InkWashed,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = formattedTime,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkWashed,
-                        fontSize = 12.sp
-                    )
+                if (formattedTime != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = "Время приготовления",
+                            tint = InkWashed,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = formattedTime,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            color = InkWashed
+                        )
+                    }
                 }
             }
         }
@@ -898,7 +924,7 @@ private fun RecipePhoto(
                 text = "Черновик",
                 fontFamily = HandwrittenFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 color = InkDark,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -935,7 +961,7 @@ private fun RecipePlaceholder(
         Text(
             text = category,
             fontFamily = HandwrittenFamily,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             color = color.copy(alpha = 0.7f)
         )
     }

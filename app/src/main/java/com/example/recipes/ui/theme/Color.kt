@@ -10,7 +10,9 @@ val SageGreen = Color(0xFF7A9A7E)
 val StickerYellow = Color(0xFFFEF7CD)
 val DottedBorderColor = Color(0xFFD4C9BC)
 val InkDark = Color(0xFF2C2523)
-val InkWashed = Color(0xFF7D7571)
+
+/** Secondary text. Its contrast is at least 4.5:1 on all light backgrounds, including the tablecloth. */
+val InkWashed = Color(0xFF665F5B)
 
 /** Buttons, tags, and highlights. White text on it has a contrast of at least 4.5:1. */
 val accentColor = Color(0xFFAD5010)

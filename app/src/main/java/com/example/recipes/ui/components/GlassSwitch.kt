@@ -33,9 +33,6 @@ import dev.chrisbanes.haze.HazeState
 /** Softer than the default 1500, so the thumb visibly slides. */
 private const val SLIDE_STIFFNESS = 600f
 
-/** Lets the glass show through, but keeps the white text readable. */
-private const val THUMB_ALPHA = 0.8f
-
 /**
  * Glass capsule with a thumb that slides to the selected option.
  *
@@ -55,7 +52,6 @@ fun GlassSwitch(
         label = "thumbPosition"
     )
 
-    val thumbColor = accentColor.copy(alpha = THUMB_ALPHA)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -64,7 +60,8 @@ fun GlassSwitch(
             .drawBehind {
                 val thumbWidth = size.width / options.size
                 drawRoundRect(
-                    color = thumbColor,
+                    // Opaque, because white text is hard to read on a translucent thumb
+                    color = accentColor,
                     topLeft = Offset(x = thumbWidth * thumbPosition, y = 0f),
                     size = Size(thumbWidth, size.height),
                     cornerRadius = CornerRadius(size.height / 2)
