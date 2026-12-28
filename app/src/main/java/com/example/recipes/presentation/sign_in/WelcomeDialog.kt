@@ -42,10 +42,10 @@ fun WelcomeDialog(viewModel: WelcomeViewModel, signInViewModel: SignInViewModel 
 
     CraftDialog(
         title = "Сохранять рецепты в Google?",
-        confirmText = if (signInState.isRunning) "Входим…" else "Войти через Google",
+        confirmText = "Войти через Google",
         onConfirm = signInViewModel::signIn,
         onDismiss = viewModel::close,
-        confirmEnabled = !signInState.isRunning,
+        isConfirmRunning = signInState.isRunning,
         discardText = "Не сейчас",
         onDiscard = viewModel::close
     ) {

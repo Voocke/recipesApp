@@ -24,7 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-/** @param window Google's window that the screen has to show. */
+/**
+ * @param isRunning True from the tap on the button until the end, also while Google's window is open.
+ * @param window Google's window that the screen has to show.
+ */
 data class SignInState(
     val isRunning: Boolean = false,
     val error: String? = null,
@@ -57,7 +60,10 @@ class SignInViewModel @Inject constructor(
 
     fun onWindowClosed(result: ActivityResult) {
         // The user has changed their mind, this is not an error
-        if (result.resultCode == Activity.RESULT_CANCELED && result.data == null) return
+        if (result.resultCode == Activity.RESULT_CANCELED && result.data == null) {
+            _state.update { it.copy(isRunning = false) }
+            return
+        }
         runTask {
             try {
                 connect(googleAccess.readSignInResult(result.data))
@@ -87,7 +93,8 @@ class SignInViewModel @Inject constructor(
             } catch (e: Exception) {
                 _state.update { it.copy(error = "Не получилось войти: ${describeGoogleError(e)}") }
             } finally {
-                _state.update { it.copy(isRunning = false) }
+                // With Google's window the sign-in goes on until the window is closed
+                _state.update { it.copy(isRunning = it.window != null) }
             }
         }
     }
