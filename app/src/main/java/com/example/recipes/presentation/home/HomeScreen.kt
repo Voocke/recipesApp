@@ -154,7 +154,7 @@ private const val ALL_CATEGORIES = "Все категории"
 private val BottomSwitchSpace = 80.dp
 
 /** Raises the add button above its usual place over the glass switch. */
-private val AddButtonLift = 90.dp
+private val AddButtonLift = 50.dp
 
 private val GridCardShape = RoundedCornerShape(12.dp)
 private val PhotoCornerShape = RoundedCornerShape(8.dp)
