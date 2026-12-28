@@ -100,6 +100,8 @@ class RecipeRepository @Inject constructor(
 
     suspend fun getDeletions(): List<DeletedRecipe> = recipeDao.getDeletions()
 
+    suspend fun forgetDeletions() = recipeDao.forgetDeletions()
+
     suspend fun applyRemoteRecipe(details: RecipeFullDetails) = recipeDao.insertOrUpdateNewer(details)
 
     suspend fun applyRemoteDeletion(syncId: String, deletedAt: Long) =

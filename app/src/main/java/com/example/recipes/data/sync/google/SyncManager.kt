@@ -81,9 +81,15 @@ class SyncManager @Inject constructor(
         }
     }
 
-    fun connect(email: String) {
-        preferences.edit().putString(KEY_EMAIL, email).remove(KEY_LAST_SYNC).apply()
-        _state.value = SyncState(email = email)
+    suspend fun connect(email: String) {
+        // Waits for a running sync, which may belong to the previous account
+        mutex.withLock {
+            // Recipes deleted without this account were deleted only from the device, so Drive must bring them back.
+            // When the same account only renews its access, its deletions still have to get to Drive
+            if (_state.value.email != email) repository.forgetDeletions()
+            preferences.edit().putString(KEY_EMAIL, email).remove(KEY_LAST_SYNC).apply()
+            _state.value = SyncState(email = email)
+        }
         syncNow()
     }
 

@@ -880,6 +880,8 @@ class ViewModelTest {
         override suspend fun insertDeletion(deletion: DeletedRecipe) {
             deletions.add(deletion)
         }
+
+        override suspend fun forgetDeletions() = deletions.clear()
     }
 
     private class FakeTagDao : TagDao {

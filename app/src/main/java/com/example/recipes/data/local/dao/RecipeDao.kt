@@ -209,6 +209,9 @@ interface RecipeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDeletion(deletion: DeletedRecipe)
 
+    @Query("DELETE FROM deleted_recipes")
+    suspend fun forgetDeletions()
+
     @Transaction
     suspend fun deleteAndRemember(rid: Long, deletedAt: Long) {
         val syncId = getSyncId(rid) ?: return
