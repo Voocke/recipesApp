@@ -1,7 +1,5 @@
 package com.example.recipes.ui.components
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -14,26 +12,6 @@ import com.example.recipes.ui.theme.TableclothStripe
 
 private val StripeWidth = 24.dp
 private val BlurRadius = 8.dp
-
-/**
- * Page with the tablecloth behind the content.
- *
- * @param content Gets the state for glass that shows the tablecloth through.
- */
-@Composable
-fun TableclothPage(modifier: Modifier = Modifier, content: @Composable (clothState: GlassState) -> Unit) {
-    val clothState = rememberGlassState()
-    Box(modifier) {
-        // Separate from the content, because glass can't be inside of what it shows through
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .glassSource(clothState)
-                .tablecloth()
-        )
-        content(clothState)
-    }
-}
 
 /** Draws a faint checkered tablecloth behind the content. Its edges are soft on Android 12 and newer. */
 fun Modifier.tablecloth(): Modifier = drawWithCache {

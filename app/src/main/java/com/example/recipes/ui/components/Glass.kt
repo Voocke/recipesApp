@@ -1,11 +1,9 @@
 package com.example.recipes.ui.components
 
 import android.os.Build
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,17 +33,11 @@ import dev.chrisbanes.haze.hazeSource
  * @param liquidAlpha Lowest density of the liquid glass, which gets denser by itself where needed.
  */
 enum class GlassTint(val color: Color, val frostedAlpha: Float, val liquidAlpha: Float) {
-    /** For dark text and icons over any photo. */
+    /** For dark text and icons. */
     PAPER(PaperCream, frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
-    /** For dark text over the light page. */
-    CLEAR(Color.White, frostedAlpha = 0.25f, liquidAlpha = 0.3f),
-
     /** For a white icon of the main action. */
-    ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f),
-
-    /** For white text of a selected option. */
-    SELECTED(accentColor, frostedAlpha = 0.85f, liquidAlpha = 0.78f)
+    ACCENT(accentColor, frostedAlpha = 0.7f, liquidAlpha = 0.6f)
 }
 
 /** Connects glass with the content behind it. */
@@ -80,40 +72,30 @@ fun Modifier.glassSource(state: GlassState): Modifier =
  *
  * @param state State passed to [glassSource] on the content behind the glass.
  * The glass itself must not be inside that content.
- * @param tint Color of the glass. When it changes, the glass is repainted smoothly.
  */
 @Composable
 fun Modifier.glass(
     state: GlassState,
     shape: Shape,
     tint: GlassTint = GlassTint.PAPER
-): Modifier {
-    val isLiquid = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val color by animateColorAsState(
-        targetValue = tint.color.copy(alpha = if (isLiquid) tint.liquidAlpha else tint.frostedAlpha),
-        label = "glassTint"
-    )
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        liquidGlass(state, shape, color).border(1.dp, LiquidEdge, shape)
+): Modifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        liquidGlass(state, shape, tint)
     } else {
         this
             .clip(shape)
-            .hazeEffect(state = state.hazeState, style = frostedStyle(color))
+            .hazeEffect(state = state.hazeState, style = frostedStyle(tint.color, tint.frostedAlpha))
             .border(1.5.dp, FrostedEdge, shape)
     }
-}
 
-private fun frostedStyle(tint: Color) = HazeStyle(
+private fun frostedStyle(color: Color, alpha: Float) = HazeStyle(
     backgroundColor = PaperCream,
-    tint = HazeTint(tint),
+    tint = HazeTint(color.copy(alpha = alpha)),
     blurRadius = 20.dp,
     noiseFactor = 0.05f,
     // Without blur the text needs a denser background
-    fallbackTint = HazeTint(tint.copy(alpha = 0.92f))
+    fallbackTint = HazeTint(color.copy(alpha = 0.92f))
 )
-
-/** Thin outline that separates clear glass from the light page without darkening it. */
-private val LiquidEdge = accentColor.copy(alpha = 0.25f)
 
 /** Light edge at the top that fades down, like light on the rim of glass. */
 private val FrostedEdge = Brush.verticalGradient(listOf(Color.White, DottedBorderColor))

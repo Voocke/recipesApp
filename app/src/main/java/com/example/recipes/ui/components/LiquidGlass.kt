@@ -34,14 +34,18 @@ private val BlurRadius = 6.dp
 private val BevelWidth = 16.dp
 private val RimWidth = 1.2.dp
 
+/** How much the glass darkens at the very edge. */
+private const val EDGE_SHADE = 0.14f
+
 /**
  * Draws the content behind the glass once more, slightly blurred and bent at the edges like in a lens.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: Color): Modifier {
+internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTint): Modifier {
     val lensLayer = rememberGraphicsLayer()
     val lensShader = remember { RuntimeShader(LENS_SHADER) }
+    val tintColor = tint.color.copy(alpha = tint.liquidAlpha)
     var contentOffset by remember { mutableStateOf(Offset.Zero) }
 
     return this
@@ -53,7 +57,7 @@ internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: Color):
         }
         .clip(shape)
         .drawWithCache {
-            lensLayer.renderEffect = lensEffect(lensShader, shape, tint).asComposeRenderEffect()
+            lensLayer.renderEffect = lensEffect(lensShader, shape, tintColor).asComposeRenderEffect()
             onDrawBehind {
                 drawThroughLens(lensLayer, state.contentLayer, contentOffset)
             }
@@ -89,6 +93,9 @@ private fun CacheDrawScope.lensEffect(
     shader.setFloatUniform("cornerRadius", cornerRadius)
     shader.setFloatUniform("bevel", bevel)
     shader.setFloatUniform("rim", RimWidth.toPx())
+    // On a small glass the curved edge takes up all of it, so the shade would darken it completely
+    val isSmall = size.minDimension < 2 * BevelWidth.toPx()
+    shader.setFloatUniform("shade", if (isSmall) 0f else EDGE_SHADE)
     shader.setFloatUniform(
         "tint", tint.red, tint.green, tint.blue, tint.alpha
     )
@@ -106,6 +113,7 @@ uniform float2 size;
 uniform float cornerRadius;
 uniform float bevel;
 uniform float rim;
+uniform float shade;
 uniform float4 tint;
 
 const float3 LUMA = float3(0.2126, 0.7152, 0.0722);
@@ -140,7 +148,8 @@ half4 main(float2 position) {
     float difference = abs(dot(color, LUMA) - dot(tint.rgb, LUMA));
     color = mix(color, tint.rgb, tint.a + (1.0 - tint.a) * 0.5 * difference);
 
-    // Highlight on the rim, brighter where the light falls
+    // Soft shade along the edge and a highlight on the rim, brighter where the light falls
+    color *= 1.0 - shade * slope * slope;
     float light = 0.35 + 0.65 * abs(dot(direction, float2(0.5, 0.866)));
     color = mix(color, float3(1.0), 0.75 * light * (1.0 - smoothstep(0.0, rim, toEdge)));
 

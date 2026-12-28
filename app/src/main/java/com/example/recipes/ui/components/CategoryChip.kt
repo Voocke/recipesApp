@@ -1,7 +1,8 @@
 package com.example.recipes.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -26,8 +29,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.recipes.ui.theme.BakedMilk
+import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
+import com.example.recipes.ui.theme.accentColor
 
 private val CategoryChipShape = RoundedCornerShape(16.dp)
 private val ChipPadding = 14.dp
@@ -39,33 +45,55 @@ private val ChipTextStyle = TextStyle(
 )
 
 /**
- * Category filter chip styled for the craft notebook theme. It is made of glass.
+ * Category filter chip styled for the craft notebook theme.
  *
  * @param category Category name (e.g. "Dinner", "Soup", "Breakfast", "Dessert", "Lunch").
  * @param isSelected Whether this category is currently selected.
  * @param onClick Callback triggered on click.
- * @param glassState State passed to [glassSource] on the content behind the chip.
  * @param modifier Modifier for positioning and styling.
  * @param width Width of the chip, usually from [rememberChipWidth]. A longer name ends with "…".
+ * @param selectedColor Background of the selected chip.
  */
 @Composable
 fun CategoryChip(
     category: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    glassState: GlassState,
     modifier: Modifier = Modifier,
-    width: Dp = Dp.Unspecified
+    width: Dp = Dp.Unspecified,
+    selectedColor: Color = accentColor
 ) {
+    val chipShape = CategoryChipShape
+
+    val animatedBg by animateColorAsState(
+        targetValue = if (isSelected) selectedColor else BakedMilk,
+        label = "chipBgColor"
+    )
+
     val animatedTextColor by animateColorAsState(
         targetValue = if (isSelected) Color.White else InkDark,
         label = "chipTextColor"
     )
 
+    val borderModifier = if (isSelected) {
+        Modifier
+    } else {
+        Modifier.border(
+            width = 1.dp,
+            color = DottedBorderColor,
+            shape = chipShape
+        )
+    }
+
+    val shadowElevation = if (isSelected) 2.dp else 0.dp
+
     Box(
         modifier = modifier
             .width(width)
-            .glass(glassState, CategoryChipShape, tint = if (isSelected) GlassTint.SELECTED else GlassTint.CLEAR)
+            .shadow(elevation = shadowElevation, shape = chipShape)
+            .clip(chipShape)
+            .background(color = animatedBg, shape = chipShape)
+            .then(borderModifier)
             .selectable(
                 selected = isSelected,
                 role = Role.Button,
@@ -100,11 +128,23 @@ fun rememberChipWidth(categories: List<String>): Dp {
 @Preview(showBackground = true, backgroundColor = 0xFFF9F6EE)
 @Composable
 private fun CategoryChipPreview() {
-    TableclothPage { clothState ->
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CategoryChip(category = "Ужин", isSelected = true, onClick = {}, glassState = clothState)
-            CategoryChip(category = "Супы", isSelected = false, onClick = {}, glassState = clothState)
-            CategoryChip(category = "Десерты", isSelected = false, onClick = {}, glassState = clothState)
-        }
+    Row(modifier = Modifier.padding(16.dp)) {
+        CategoryChip(
+            category = "Ужин",
+            isSelected = true,
+            onClick = {},
+            modifier = Modifier.padding(end = 8.dp)
+        )
+        CategoryChip(
+            category = "Супы",
+            isSelected = false,
+            onClick = {},
+            modifier = Modifier.padding(end = 8.dp)
+        )
+        CategoryChip(
+            category = "Десерты",
+            isSelected = false,
+            onClick = {}
+        )
     }
 }

@@ -80,13 +80,10 @@ import coil.compose.AsyncImage
 import com.example.recipes.ui.components.CategoryChip
 import com.example.recipes.ui.components.CraftDialog
 import com.example.recipes.ui.components.DashedCard
-import com.example.recipes.ui.components.GlassState
-import com.example.recipes.ui.components.GlassTint
 import com.example.recipes.ui.components.ScotchTape
-import com.example.recipes.ui.components.TableclothPage
 import com.example.recipes.ui.components.dashedBorder
-import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.rememberChipWidth
+import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -191,615 +188,611 @@ fun AddRecipeScreen(
             )
         }
     ) { paddingValues ->
-        TableclothPage { clothState ->
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .tablecloth()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            // 1. Photo Zone: Dashed card with scotch tape at corners
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
             ) {
-                // 1. Photo Zone: Dashed card with scotch tape at corners
-                Box(
+                DashedCard(
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp)
+                        .height(180.dp),
+                    backgroundColor = BakedMilk,
+                    borderColor = DottedBorderColor,
+                    contentPadding = PaddingValues(0.dp)
                 ) {
-                    DashedCard(
-                        onClick = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    if (!uiState.imagePath.isNullOrBlank()) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            AsyncImage(
+                                model = uiState.imagePath,
+                                contentDescription = "Recipe photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp),
-                        backgroundColor = BakedMilk,
-                        borderColor = DottedBorderColor,
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        if (!uiState.imagePath.isNullOrBlank()) {
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                AsyncImage(
-                                    model = uiState.imagePath,
-                                    contentDescription = "Recipe photo",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(8.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.Black.copy(alpha = 0.6f))
-                                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Text(
-                                        text = "Изменить фото",
-                                        fontFamily = HandwrittenFamily,
-                                        fontSize = 14.sp,
-                                        color = Color.White
-                                    )
-                                }
-                            }
-                        } else {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(8.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color.Black.copy(alpha = 0.6f))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AddAPhoto,
-                                    contentDescription = "Добавить фото блюда",
-                                    tint = accentColor,
-                                    modifier = Modifier.size(38.dp)
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Добавить фото блюда",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = InkDark
-                                )
-                                Text(
-                                    text = "Нажмите, чтобы выбрать из галереи",
+                                    text = "Изменить фото",
                                     fontFamily = HandwrittenFamily,
                                     fontSize = 14.sp,
-                                    color = InkWashed
+                                    color = Color.White
                                 )
                             }
                         }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AddAPhoto,
+                                contentDescription = "Добавить фото блюда",
+                                tint = accentColor,
+                                modifier = Modifier.size(38.dp)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Добавить фото блюда",
+                                fontFamily = HandwrittenFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = InkDark
+                            )
+                            Text(
+                                text = "Нажмите, чтобы выбрать из галереи",
+                                fontFamily = HandwrittenFamily,
+                                fontSize = 14.sp,
+                                color = InkWashed
+                            )
+                        }
                     }
-
-                    // Scotch tape on corners
-                    ScotchTape(
-                        rotationDegrees = -25f,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .offset(x = (-8).dp, y = (-6).dp)
-                            .size(52.dp, 16.dp)
-                    )
-
-                    ScotchTape(
-                        rotationDegrees = 25f,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 8.dp, y = (-6).dp)
-                            .size(52.dp, 16.dp)
-                    )
                 }
 
-                // 2. Title Field: "Recipe title..." with counter "0/80"
-                OutlinedTextField(
-                    value = uiState.title,
-                    onValueChange = { viewModel.updateTitle(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            text = "Название рецепта...",
-                            fontFamily = HandwrittenFamily,
-                            fontSize = 20.sp,
-                            color = InkWashed
-                        )
-                    },
-                    supportingText = {
-                        Text(
-                            text = uiState.charCount,
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.End,
-                            fontFamily = HandwrittenFamily,
-                            fontSize = 14.sp,
-                            color = InkWashed
-                        )
-                    },
-                    textStyle = TextStyle(
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp,
-                        color = InkDark
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = accentColor,
-                        unfocusedBorderColor = DottedBorderColor,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                // Scotch tape on corners
+                ScotchTape(
+                    rotationDegrees = -25f,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-8).dp, y = (-6).dp)
+                        .size(52.dp, 16.dp)
                 )
 
-                // 3. 3 Metadata Cards: TIME, SERVES, LEVEL
+                ScotchTape(
+                    rotationDegrees = 25f,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 8.dp, y = (-6).dp)
+                        .size(52.dp, 16.dp)
+                )
+            }
+
+            // 2. Title Field: "Recipe title..." with counter "0/80"
+            OutlinedTextField(
+                value = uiState.title,
+                onValueChange = { viewModel.updateTitle(it) },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = {
+                    Text(
+                        text = "Название рецепта...",
+                        fontFamily = HandwrittenFamily,
+                        fontSize = 20.sp,
+                        color = InkWashed
+                    )
+                },
+                supportingText = {
+                    Text(
+                        text = uiState.charCount,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        fontFamily = HandwrittenFamily,
+                        fontSize = 14.sp,
+                        color = InkWashed
+                    )
+                },
+                textStyle = TextStyle(
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp,
+                    color = InkDark
+                ),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = accentColor,
+                    unfocusedBorderColor = DottedBorderColor,
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            // 3. 3 Metadata Cards: TIME, SERVES, LEVEL
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // TIME Card
+                MetadataAdjustCard(
+                    icon = Icons.Outlined.Timer,
+                    label = "ВРЕМЯ",
+                    value = "${uiState.cookingTime} мин",
+                    onDecrease = { viewModel.updateTime(uiState.cookingTime - 5) },
+                    onIncrease = { viewModel.updateTime(uiState.cookingTime + 5) },
+                    modifier = Modifier.weight(1f)
+                )
+
+                // SERVES Card
+                MetadataAdjustCard(
+                    icon = Icons.Outlined.People,
+                    label = "ПОРЦИИ",
+                    value = "${uiState.servings}",
+                    onDecrease = { viewModel.updateServings(uiState.servings - 1) },
+                    onIncrease = { viewModel.updateServings(uiState.servings + 1) },
+                    modifier = Modifier.weight(1f)
+                )
+
+                // LEVEL Card
+                MetadataLevelCard(
+                    icon = Icons.Outlined.DinnerDining,
+                    label = "СЛОЖНОСТЬ",
+                    level = uiState.difficulty,
+                    onCycleLevel = {
+                        val next = when (uiState.difficulty) {
+                            "Легко" -> "Средне"
+                            "Средне" -> "Сложно"
+                            "Easy" -> "Medium"
+                            "Medium" -> "Hard"
+                            else -> "Легко"
+                        }
+                        viewModel.updateDifficulty(next)
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // 4A. Block «Meal Type» (Приём пищи: Завтрак / Обед / Ужин)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Приём пищи",
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = InkDark
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // TIME Card
-                    MetadataAdjustCard(
-                        icon = Icons.Outlined.Timer,
-                        label = "ВРЕМЯ",
-                        value = "${uiState.cookingTime} мин",
-                        onDecrease = { viewModel.updateTime(uiState.cookingTime - 5) },
-                        onIncrease = { viewModel.updateTime(uiState.cookingTime + 5) },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    // SERVES Card
-                    MetadataAdjustCard(
-                        icon = Icons.Outlined.People,
-                        label = "ПОРЦИИ",
-                        value = "${uiState.servings}",
-                        onDecrease = { viewModel.updateServings(uiState.servings - 1) },
-                        onIncrease = { viewModel.updateServings(uiState.servings + 1) },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    // LEVEL Card
-                    MetadataLevelCard(
-                        icon = Icons.Outlined.DinnerDining,
-                        label = "СЛОЖНОСТЬ",
-                        level = uiState.difficulty,
-                        onCycleLevel = {
-                            val next = when (uiState.difficulty) {
-                                "Легко" -> "Средне"
-                                "Средне" -> "Сложно"
-                                "Easy" -> "Medium"
-                                "Medium" -> "Hard"
-                                else -> "Легко"
-                            }
-                            viewModel.updateDifficulty(next)
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
+                    MealTypeOptions.forEach { meal ->
+                        CategoryChip(
+                            category = meal,
+                            isSelected = uiState.mealType.equals(meal, ignoreCase = true),
+                            onClick = { viewModel.selectMealType(meal) },
+                            width = chipWidth
+                        )
+                    }
                 }
+            }
 
-                // 4A. Block «Meal Type» (Приём пищи: Завтрак / Обед / Ужин)
-                Column(
+            // 4B. Block «Category»: Standard + custom categories + "+ Добавить"
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Приём пищи",
+                        text = "Категория блюда",
                         fontFamily = HandwrittenFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
                         color = InkDark
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MealTypeOptions.forEach { meal ->
-                            CategoryChip(
-                                category = meal,
-                                isSelected = uiState.mealType.equals(meal, ignoreCase = true),
-                                onClick = { viewModel.selectMealType(meal) },
-                                glassState = clothState,
-                                width = chipWidth
-                            )
-                        }
+                    if (uiState.category.isNotBlank() && !MealTypeOptions.any { it.equals(uiState.category, ignoreCase = true) }) {
+                        Text(
+                            text = uiState.category,
+                            fontFamily = HandwrittenFamily,
+                            fontSize = 15.sp,
+                            color = accentColor
+                        )
                     }
                 }
 
-                // 4B. Block «Category»: Standard + custom categories + "+ Добавить"
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                val allCategories = remember(uiState.customCategories) {
+                    (DefaultCategoryOptions + uiState.customCategories).distinct()
+                }
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    item {
+                        AddCategoryButton(
+                            onClick = { showAddCategoryDialog = true }
+                        )
+                    }
+
+                    items(allCategories) { cat ->
+                        CategoryChip(
+                            category = cat,
+                            isSelected = uiState.category.equals(cat, ignoreCase = true),
+                            onClick = { viewModel.selectCategory(cat) },
+                            width = chipWidth
+                        )
+                    }
+                }
+            }
+
+            // 5. Block «Ingredients»: Count badge, list with checkboxes, "+ add line" button in dashed border
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Ингредиенты",
+                        fontFamily = HandwrittenFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = InkDark
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(accentColor.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "Категория блюда",
+                            text = "${uiState.ingredients.size}",
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = InkDark
+                            fontSize = 14.sp,
+                            color = accentColor
                         )
-
-                        if (uiState.category.isNotBlank() && !MealTypeOptions.any { it.equals(uiState.category, ignoreCase = true) }) {
-                            Text(
-                                text = uiState.category,
-                                fontFamily = HandwrittenFamily,
-                                fontSize = 15.sp,
-                                color = accentColor
-                            )
-                        }
-                    }
-
-                    val allCategories = remember(uiState.customCategories) {
-                        (DefaultCategoryOptions + uiState.customCategories).distinct()
-                    }
-
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
-                    ) {
-                        item {
-                            AddCategoryButton(
-                                onClick = { showAddCategoryDialog = true },
-                                glassState = clothState
-                            )
-                        }
-
-                        items(allCategories) { cat ->
-                            CategoryChip(
-                                category = cat,
-                                isSelected = uiState.category.equals(cat, ignoreCase = true),
-                                onClick = { viewModel.selectCategory(cat) },
-                                glassState = clothState,
-                                width = chipWidth
-                            )
-                        }
                     }
                 }
 
-                // 5. Block «Ingredients»: Count badge, list with checkboxes, "+ add line" button in dashed border
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                // Dynamic Ingredient lines
+                uiState.ingredients.forEachIndexed { index, ingredient ->
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Ингредиенты",
-                            fontFamily = HandwrittenFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = InkDark
+                        Checkbox(
+                            checked = false,
+                            onCheckedChange = null,
+                            colors = CheckboxDefaults.colors(
+                                uncheckedColor = DottedBorderColor
+                            ),
+                            modifier = Modifier.size(36.dp)
                         )
 
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(accentColor.copy(alpha = 0.15f))
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "${uiState.ingredients.size}",
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = accentColor
-                            )
-                        }
-                    }
-
-                    // Dynamic Ingredient lines
-                    uiState.ingredients.forEachIndexed { index, ingredient ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = false,
-                                onCheckedChange = null,
-                                colors = CheckboxDefaults.colors(
-                                    uncheckedColor = DottedBorderColor
-                                ),
-                                modifier = Modifier.size(36.dp)
-                            )
-
-                            OutlinedTextField(
-                                value = ingredient,
-                                onValueChange = { viewModel.updateIngredient(index, it) },
-                                placeholder = {
-                                    Text(
-                                        text = "например, 200 г муки",
-                                        fontFamily = HandwrittenFamily,
-                                        fontSize = 16.sp,
-                                        color = InkWashed
-                                    )
-                                },
-                                textStyle = TextStyle(
-                                    fontFamily = HandwrittenFamily,
-                                    fontSize = 17.sp,
-                                    color = InkDark
-                                ),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = accentColor,
-                                    unfocusedBorderColor = DottedBorderColor,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = Color.White
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            IconButton(onClick = { viewModel.removeIngredient(index) }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Удалить строку",
-                                    tint = InkWashed
-                                )
-                            }
-                        }
-                    }
-
-                    // "+ add line" button in dashed border
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .dashedBorder(
-                                color = DottedBorderColor,
-                                strokeWidth = 1.5.dp,
-                                cornerRadius = 10.dp
-                            )
-                            .clickable { viewModel.addIngredientLine() }
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Добавить строку",
-                                tint = accentColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "+ добавить строку",
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
-                                color = accentColor
-                            )
-                        }
-                    }
-                }
-
-                // 6. Block «Method»: Numbered steps, "+ add step" button in dashed border
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Способ приготовления",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = InkDark
-                    )
-
-                    // Dynamic Step lines
-                    uiState.steps.forEachIndexed { index, step ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 10.dp, end = 8.dp)
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(accentColor),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${index + 1}",
-                                    color = Color.White,
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp
-                                )
-                            }
-
-                            OutlinedTextField(
-                                value = step,
-                                onValueChange = { viewModel.updateStep(index, it) },
-                                placeholder = {
-                                    Text(
-                                        text = "Опишите шаг ${index + 1}...",
-                                        fontFamily = HandwrittenFamily,
-                                        fontSize = 16.sp,
-                                        color = InkWashed
-                                    )
-                                },
-                                textStyle = TextStyle(
-                                    fontFamily = HandwrittenFamily,
-                                    fontSize = 17.sp,
-                                    color = InkDark
-                                ),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = accentColor,
-                                    unfocusedBorderColor = DottedBorderColor,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = Color.White
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            IconButton(
-                                onClick = { viewModel.removeStep(index) },
-                                modifier = Modifier.padding(top = 4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Удалить шаг",
-                                    tint = InkWashed
-                                )
-                            }
-                        }
-                    }
-
-                    // "+ add step" button in dashed border
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .dashedBorder(
-                                color = DottedBorderColor,
-                                strokeWidth = 1.5.dp,
-                                cornerRadius = 10.dp
-                            )
-                            .clickable { viewModel.addStepLine() }
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Добавить шаг",
-                                tint = accentColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "+ добавить шаг",
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
-                                color = accentColor
-                            )
-                        }
-                    }
-                }
-
-                // 7. Block «Notes»: Notes input field
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Заметки",
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = InkDark
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .shadow(2.dp, RoundedCornerShape(10.dp))
-                            .background(StickerYellow, RoundedCornerShape(10.dp))
-                            .border(1.dp, DottedBorderColor.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-                            .padding(12.dp)
-                    ) {
                         OutlinedTextField(
-                            value = uiState.notes,
-                            onValueChange = { viewModel.updateNotes(it) },
+                            value = ingredient,
+                            onValueChange = { viewModel.updateIngredient(index, it) },
                             placeholder = {
                                 Text(
-                                    text = "Секреты шефа, советы, подача...",
+                                    text = "например, 200 г муки",
                                     fontFamily = HandwrittenFamily,
-                                    fontSize = 17.sp,
+                                    fontSize = 16.sp,
                                     color = InkWashed
                                 )
                             },
                             textStyle = TextStyle(
                                 fontFamily = HandwrittenFamily,
-                                fontSize = 18.sp,
+                                fontSize = 17.sp,
                                 color = InkDark
                             ),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent
+                                focusedBorderColor = accentColor,
+                                unfocusedBorderColor = DottedBorderColor,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White
                             ),
-                            modifier = Modifier.fillMaxWidth()
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f)
                         )
+
+                        IconButton(onClick = { viewModel.removeIngredient(index) }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Удалить строку",
+                                tint = InkWashed
+                            )
+                        }
                     }
                 }
 
-                // 8. Save Recipe Primary Button
-                Button(
-                    onClick = { viewModel.saveRecipe() },
-                    enabled = !uiState.isSaving,
+                // "+ add line" button in dashed border
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor
-                    )
+                        .clip(RoundedCornerShape(10.dp))
+                        .dashedBorder(
+                            color = DottedBorderColor,
+                            strokeWidth = 1.5.dp,
+                            cornerRadius = 10.dp
+                        )
+                        .clickable { viewModel.addIngredientLine() }
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = when {
-                            uiState.isSaving -> "Сохранение..."
-                            uiState.editingRecipeId != null && !uiState.isDraft -> "Сохранить изменения"
-                            else -> "Сохранить рецепт"
-                        },
-                        fontFamily = HandwrittenFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = Color.White
-                    )
-                }
-
-                // 9. Delete Recipe Button (in edit mode)
-                if (uiState.editingRecipeId != null) {
-                    OutlinedButton(
-                        onClick = { showDeleteConfirmationDialog = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.7f)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = accentColor
-                        )
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = null,
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Добавить строку",
                             tint = accentColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Удалить рецепт",
+                            text = "+ добавить строку",
                             fontFamily = HandwrittenFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 19.sp,
+                            fontSize = 17.sp,
                             color = accentColor
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
             }
+
+            // 6. Block «Method»: Numbered steps, "+ add step" button in dashed border
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Способ приготовления",
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = InkDark
+                )
+
+                // Dynamic Step lines
+                uiState.steps.forEachIndexed { index, step ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 10.dp, end = 8.dp)
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(accentColor),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${index + 1}",
+                                color = Color.White,
+                                fontFamily = HandwrittenFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
+
+                        OutlinedTextField(
+                            value = step,
+                            onValueChange = { viewModel.updateStep(index, it) },
+                            placeholder = {
+                                Text(
+                                    text = "Опишите шаг ${index + 1}...",
+                                    fontFamily = HandwrittenFamily,
+                                    fontSize = 16.sp,
+                                    color = InkWashed
+                                )
+                            },
+                            textStyle = TextStyle(
+                                fontFamily = HandwrittenFamily,
+                                fontSize = 17.sp,
+                                color = InkDark
+                            ),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = accentColor,
+                                unfocusedBorderColor = DottedBorderColor,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        IconButton(
+                            onClick = { viewModel.removeStep(index) },
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Удалить шаг",
+                                tint = InkWashed
+                            )
+                        }
+                    }
+                }
+
+                // "+ add step" button in dashed border
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .dashedBorder(
+                            color = DottedBorderColor,
+                            strokeWidth = 1.5.dp,
+                            cornerRadius = 10.dp
+                        )
+                        .clickable { viewModel.addStepLine() }
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Добавить шаг",
+                            tint = accentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "+ добавить шаг",
+                            fontFamily = HandwrittenFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = accentColor
+                        )
+                    }
+                }
+            }
+
+            // 7. Block «Notes»: Notes input field
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Заметки",
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = InkDark
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(2.dp, RoundedCornerShape(10.dp))
+                        .background(StickerYellow, RoundedCornerShape(10.dp))
+                        .border(1.dp, DottedBorderColor.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                        .padding(12.dp)
+                ) {
+                    OutlinedTextField(
+                        value = uiState.notes,
+                        onValueChange = { viewModel.updateNotes(it) },
+                        placeholder = {
+                            Text(
+                                text = "Секреты шефа, советы, подача...",
+                                fontFamily = HandwrittenFamily,
+                                fontSize = 17.sp,
+                                color = InkWashed
+                            )
+                        },
+                        textStyle = TextStyle(
+                            fontFamily = HandwrittenFamily,
+                            fontSize = 18.sp,
+                            color = InkDark
+                        ),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // 8. Save Recipe Primary Button
+            Button(
+                onClick = { viewModel.saveRecipe() },
+                enabled = !uiState.isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = accentColor
+                )
+            ) {
+                Text(
+                    text = when {
+                        uiState.isSaving -> "Сохранение..."
+                        uiState.editingRecipeId != null && !uiState.isDraft -> "Сохранить изменения"
+                        else -> "Сохранить рецепт"
+                    },
+                    fontFamily = HandwrittenFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = Color.White
+                )
+            }
+
+            // 9. Delete Recipe Button (in edit mode)
+            if (uiState.editingRecipeId != null) {
+                OutlinedButton(
+                    onClick = { showDeleteConfirmationDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.5.dp, accentColor.copy(alpha = 0.7f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = accentColor
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Удалить рецепт",
+                        fontFamily = HandwrittenFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp,
+                        color = accentColor
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
@@ -1062,12 +1055,13 @@ private fun MetadataLevelCard(
 @Composable
 private fun AddCategoryButton(
     onClick: () -> Unit,
-    glassState: GlassState,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
-            .glass(glassState, RoundedCornerShape(16.dp), tint = GlassTint.CLEAR)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White, RoundedCornerShape(16.dp))
+            .border(1.dp, accentColor.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
