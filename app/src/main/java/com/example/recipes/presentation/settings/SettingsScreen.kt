@@ -1,6 +1,7 @@
 package com.example.recipes.presentation.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,11 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
@@ -74,6 +73,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val syncState by viewModel.syncState.collectAsState()
+    val signInWindow by viewModel.signInWindow.collectAsState()
     val context = LocalContext.current
     val contentResolver = context.contentResolver
     val snackbarHostState = remember { SnackbarHostState() }
@@ -84,6 +85,17 @@ fun SettingsScreen(
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
             viewModel.clearMessage()
+        }
+    }
+
+    val signInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult(),
+        onResult = viewModel::onSignInWindowClosed
+    )
+    LaunchedEffect(signInWindow) {
+        signInWindow?.let { window ->
+            viewModel.onSignInWindowShown()
+            signInLauncher.launch(IntentSenderRequest.Builder(window.intentSender).build())
         }
     }
 
@@ -278,7 +290,6 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 2: Future sync services teaser ("потом привяжем другие сервисы")
             item {
                 Text(
                     text = "Синхронизация",
@@ -291,68 +302,12 @@ fun SettingsScreen(
             }
 
             item {
-                DashedCard(
-                    backgroundColor = BakedMilk.copy(alpha = 0.6f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(accentColor.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CloudSync,
-                                    contentDescription = null,
-                                    tint = accentColor,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Облачные сервисы",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp,
-                                    color = InkDark
-                                )
-                                Text(
-                                    text = "Google Drive, Telegram, WebDAV",
-                                    fontFamily = HandwrittenFamily,
-                                    fontSize = 16.sp,
-                                    color = InkWashed
-                                )
-                            }
-                        }
-
-                        // Badge "Скоро"
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(accentColor.copy(alpha = 0.12f))
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "Скоро",
-                                fontFamily = HandwrittenFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                color = accentColor
-                            )
-                        }
-                    }
-                }
+                SyncCard(
+                    state = syncState,
+                    onSignIn = viewModel::signIn,
+                    onSignOut = viewModel::signOut,
+                    onSync = viewModel::syncNow
+                )
             }
         }
     }
@@ -362,7 +317,7 @@ fun SettingsScreen(
  * Reusable craft action button with optional leading icon and dashed/solid border.
  */
 @Composable
-private fun CraftActionButton(
+internal fun CraftActionButton(
     text: String,
     icon: ImageVector,
     containerColor: Color,

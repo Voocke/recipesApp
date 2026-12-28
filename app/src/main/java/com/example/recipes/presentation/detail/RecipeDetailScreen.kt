@@ -149,6 +149,16 @@ fun RecipeDetailScreen(
 
     val details = uiState.recipe
 
+    // The recipe can disappear while it is open, if it was deleted on another device
+    var wasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(details == null, uiState.isLoading) {
+        if (details != null) {
+            wasShown = true
+        } else if (wasShown && !uiState.isLoading) {
+            onNavigateBack()
+        }
+    }
+
     if (showShareSheet && details != null) {
         ShareSheet(
             hasPhoto = !details.recipe.imgPath.isNullOrBlank(),

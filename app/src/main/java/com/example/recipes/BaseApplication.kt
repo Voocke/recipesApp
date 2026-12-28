@@ -7,6 +7,7 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.example.recipes.data.local.DatabaseSeeder
 import com.example.recipes.data.local.dao.RecipeDao
+import com.example.recipes.data.sync.google.SyncManager
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +20,12 @@ class BaseApplication : Application(), ImageLoaderFactory {
     @Inject
     lateinit var recipeDao: RecipeDao
 
+    @Inject
+    lateinit var syncManager: SyncManager
+
     override fun onCreate() {
         super.onCreate()
+        syncManager.start()
     }
 
     override fun newImageLoader(): ImageLoader {

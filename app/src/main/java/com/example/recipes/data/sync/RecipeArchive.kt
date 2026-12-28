@@ -71,16 +71,22 @@ class RecipeArchive @Inject constructor(
         }.map { it.recipe.title }
     }
 
-    /** Adds all recipes from [file]: an archive, or a plain JSON made by older versions. */
+    /**
+     * Adds recipes from [file]: an archive, or a plain JSON made by older versions.
+     *
+     * @return How many were added or updated. Recipes that are already here are left as they are.
+     */
     suspend fun import(file: File): Int = withContext(Dispatchers.IO) {
         val recipes = reportingWrongFormat {
             if (file.isZip()) {
-                ZipFile(file).use { zip -> readRecipes(zip).map { it.withPhoto(savePhoto(zip, it.recipe.imgPath)) } }
+                ZipFile(file).use { zip ->
+                    repository.filterNew(readRecipes(zip)).map { it.withPhoto(savePhoto(zip, it.recipe.imgPath)) }
+                }
             } else {
-                readRecipes(file)
+                repository.filterNew(readRecipes(file))
             }
         }
-        repository.insertFullRecipes(recipes)
+        repository.importRecipes(recipes)
         recipes.size
     }
 

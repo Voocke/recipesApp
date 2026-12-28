@@ -30,7 +30,11 @@ fun IncomingRecipesDialog(viewModel: IncomingRecipesViewModel) {
         }
 
         is IncomingRecipes.Added -> LaunchedEffect(current) {
-            val message = if (current.count == 1) "Рецепт добавлен" else "Добавлено рецептов: ${current.count}"
+            val message = when (current.count) {
+                0 -> "Эти рецепты у вас уже есть"
+                1 -> "Рецепт добавлен"
+                else -> "Добавлено рецептов: ${current.count}"
+            }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             viewModel.dismiss()
         }

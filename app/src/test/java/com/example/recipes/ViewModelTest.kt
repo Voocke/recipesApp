@@ -2,6 +2,7 @@ package com.example.recipes
 
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
+import com.example.recipes.data.local.entities.DeletedRecipe
 import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
@@ -687,6 +688,7 @@ class ViewModelTest {
     private class FakeRecipeDao : RecipeDao {
         private var idCounter = 1000L
         private val list = mutableListOf<RecipeFullDetails>()
+        private val deletions = mutableListOf<DeletedRecipe>()
         private val flow = MutableStateFlow<List<RecipeFullDetails>>(emptyList())
 
         fun addSample(item: RecipeFullDetails) {
@@ -856,6 +858,27 @@ class ViewModelTest {
                 list.add(fullRecipe)
             }
             flow.value = list.toList()
+        }
+
+        override fun observeVersion(): Flow<String> = flow.map { it.size.toString() }
+
+        override suspend fun findBySyncId(syncId: String): Recipe? =
+            list.map { it.recipe }.firstOrNull { it.syncId == syncId }
+
+        override suspend fun getSyncId(rid: Long): String? =
+            list.map { it.recipe }.firstOrNull { it.rid == rid }?.syncId
+
+        override suspend fun markUpdated(rid: Long, timestamp: Long) {
+            list.replaceAll { item ->
+                if (item.recipe.rid == rid) item.copy(recipe = item.recipe.copy(updatedAt = timestamp)) else item
+            }
+            flow.value = list.toList()
+        }
+
+        override suspend fun getDeletions(): List<DeletedRecipe> = deletions.toList()
+
+        override suspend fun insertDeletion(deletion: DeletedRecipe) {
+            deletions.add(deletion)
         }
     }
 

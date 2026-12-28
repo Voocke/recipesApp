@@ -29,12 +29,17 @@ class InternalStorageManager @Inject constructor(
         saveImageFromUri(context, uri)
     }
 
-    /** Saves a photo from a recipe file as is and returns its absolute path. */
-    fun saveImage(bytes: ByteArray): String {
-        val directory = File(context.filesDir, DIRECTORY_NAME)
-        directory.mkdirs()
-        val file = File(directory, "${UUID.randomUUID()}.jpg")
-        file.writeBytes(bytes)
+    /** Where the photo with this name is stored, even if it isn't there yet. */
+    fun imageFile(name: String): File = File(File(context.filesDir, DIRECTORY_NAME), name)
+
+    /** Saves a photo from a recipe file or from the cloud as is and returns its absolute path. */
+    fun saveImage(bytes: ByteArray, name: String = "${UUID.randomUUID()}.jpg"): String {
+        val file = imageFile(name)
+        file.parentFile?.mkdirs()
+        // Renamed when complete, so that a photo is never half-written
+        val temporaryFile = imageFile("$name.part")
+        temporaryFile.writeBytes(bytes)
+        if (!temporaryFile.renameTo(file)) throw IOException("Не получилось сохранить фото")
         return file.absolutePath
     }
 

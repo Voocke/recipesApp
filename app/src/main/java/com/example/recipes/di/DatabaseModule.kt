@@ -10,6 +10,7 @@ import com.example.recipes.data.local.MIGRATION_1_2
 import com.example.recipes.data.local.MIGRATION_2_3
 import com.example.recipes.data.local.MIGRATION_3_4
 import com.example.recipes.data.local.MIGRATION_4_5
+import com.example.recipes.data.local.MIGRATION_5_6
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
 import com.example.recipes.data.sync.JsonRecipeBackupService
@@ -50,7 +51,7 @@ object DatabaseModule {
             "recipe_book_db"
         )
             // No destructive fallback: a missing migration must fail in development, not erase user recipes
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             .addCallback(callback)
             .build()
 

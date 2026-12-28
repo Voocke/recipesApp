@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
+import com.example.recipes.data.local.entities.DeletedRecipe
 import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
@@ -16,9 +17,10 @@ import com.example.recipes.data.local.entities.Tag
         Tag::class,
         RecipeTagCross::class,
         Ingredient::class,
-        RecipeStep::class
+        RecipeStep::class,
+        DeletedRecipe::class
     ],
-    version = 5
+    version = 6
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao

@@ -3,6 +3,7 @@ package com.example.recipes.data.local.entities
 import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.util.UUID
 
 @Immutable
 @Entity(tableName = "recipes")
@@ -20,5 +21,9 @@ data class Recipe(
     val isDraft: Boolean = false,
     val isFavorite: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    val lastViewedAt: Long? = null
+    val lastViewedAt: Long? = null,
+    /** The same recipe has the same id on all devices, unlike [rid]. */
+    val syncId: String = UUID.randomUUID().toString(),
+    /** Time of the last edit. When devices differ, the later edit wins. */
+    val updatedAt: Long = createdAt
 )

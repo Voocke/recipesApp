@@ -2,6 +2,7 @@ package com.example.recipes.data.repository
 
 import com.example.recipes.data.local.dao.RecipeDao
 import com.example.recipes.data.local.dao.TagDao
+import com.example.recipes.data.local.entities.DeletedRecipe
 import com.example.recipes.data.local.entities.Ingredient
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.data.local.entities.RecipeStep
@@ -10,6 +11,7 @@ import com.example.recipes.data.local.entities.Tag
 import com.example.recipes.data.local.relations.RecipeFullDetails
 import com.example.recipes.data.local.relations.RecipeWithTags
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
 class RecipeRepository @Inject constructor(
@@ -39,14 +41,18 @@ class RecipeRepository @Inject constructor(
     // Updates
     suspend fun updateLastViewed(rid: Long, timestamp: Long) = recipeDao.updateLastViewed(rid, timestamp)
 
-    suspend fun toggleFavorite(rid: Long, isFavorite: Boolean) = recipeDao.toggleFavorite(rid, isFavorite)
+    suspend fun toggleFavorite(rid: Long, isFavorite: Boolean) {
+        recipeDao.toggleFavorite(rid, isFavorite)
+        recipeDao.markUpdated(rid, System.currentTimeMillis())
+    }
 
     suspend fun setIngredientChecked(ingredientId: Long, isChecked: Boolean) =
         recipeDao.setIngredientChecked(ingredientId, isChecked)
 
     suspend fun uncheckIngredients(recipeId: Long) = recipeDao.uncheckIngredients(recipeId)
 
-    suspend fun updateRecipe(recipe: Recipe) = recipeDao.updateRecipe(recipe)
+    suspend fun updateRecipe(recipe: Recipe) =
+        recipeDao.updateRecipe(recipe.copy(updatedAt = System.currentTimeMillis()))
 
     suspend fun updateFullRecipe(
         recipe: Recipe,
@@ -54,7 +60,7 @@ class RecipeRepository @Inject constructor(
         steps: List<RecipeStep> = emptyList(),
         tags: List<Tag> = emptyList()
     ) {
-        recipeDao.updateFullRecipe(recipe, ingredients, steps, tags)
+        recipeDao.updateFullRecipe(recipe.copy(updatedAt = System.currentTimeMillis()), ingredients, steps, tags)
     }
 
     // Inserts
@@ -75,9 +81,29 @@ class RecipeRepository @Inject constructor(
     suspend fun insertFullRecipe(details: RecipeFullDetails): Long =
         recipeDao.insertFullRecipe(details)
 
-    suspend fun insertFullRecipes(recipes: List<RecipeFullDetails>) {
-        recipeDao.insertFullRecipes(recipes)
+    // Import from a file
+
+    /** Leaves out recipes that are already here in the same or a newer version. */
+    suspend fun filterNew(recipes: List<RecipeFullDetails>): List<RecipeFullDetails> = recipes.filter { details ->
+        val current = recipeDao.findBySyncId(details.recipe.syncId)
+        current == null || current.updatedAt < details.recipe.updatedAt
     }
+
+    suspend fun importRecipes(recipes: List<RecipeFullDetails>) {
+        // Imported now, so that a recipe deleted earlier isn't deleted again by the next sync
+        val now = System.currentTimeMillis()
+        recipes.forEach { recipeDao.insertOrUpdateNewer(it.copy(recipe = it.recipe.copy(updatedAt = now))) }
+    }
+
+    // Synchronization
+    fun observeChanges(): Flow<String> = recipeDao.observeVersion().distinctUntilChanged()
+
+    suspend fun getDeletions(): List<DeletedRecipe> = recipeDao.getDeletions()
+
+    suspend fun applyRemoteRecipe(details: RecipeFullDetails) = recipeDao.insertOrUpdateNewer(details)
+
+    suspend fun applyRemoteDeletion(syncId: String, deletedAt: Long) =
+        recipeDao.applyRemoteDeletion(syncId, deletedAt)
 
     suspend fun addTagToRecipe(recipeId: Long, tagId: Long) {
         tagDao.insertRecipeTag(RecipeTagCross(recipeId, tagId))
@@ -85,11 +111,11 @@ class RecipeRepository @Inject constructor(
 
     // Deletes
     suspend fun deleteRecipe(vararg recipe: Recipe) {
-        recipeDao.deleteRecipe(*recipe)
+        recipe.forEach { deleteRecipeById(it.rid) }
     }
 
     suspend fun deleteRecipeById(recipeId: Long) {
-        recipeDao.deleteRecipeById(recipeId)
+        recipeDao.deleteAndRemember(recipeId, System.currentTimeMillis())
     }
 
     suspend fun deleteRecipeTag(crossRef: RecipeTagCross) {
