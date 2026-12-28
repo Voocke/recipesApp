@@ -18,19 +18,18 @@ import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.Terracotta
-import dev.chrisbanes.haze.HazeState
 
 private val SnackbarShape = RoundedCornerShape(20.dp)
 
 /**
  * Notifications on frosted glass.
  *
- * @param hazeState State passed to `Modifier.hazeSource` on the content behind the notification.
+ * @param glassState State passed to `Modifier.glassSource` on the content behind the notification.
  */
 @Composable
 fun GlassSnackbarHost(
     hostState: SnackbarHostState,
-    hazeState: HazeState,
+    glassState: GlassState,
     modifier: Modifier = Modifier
 ) {
     SnackbarHost(hostState = hostState, modifier = modifier) { data ->
@@ -38,7 +37,7 @@ fun GlassSnackbarHost(
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .fillMaxWidth()
-                .glass(hazeState, SnackbarShape)
+                .glass(glassState, SnackbarShape)
                 .heightIn(min = 56.dp)
                 .padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically

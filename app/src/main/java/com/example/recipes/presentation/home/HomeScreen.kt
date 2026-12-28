@@ -86,10 +86,14 @@ import coil.request.ImageRequest
 import com.example.recipes.data.local.entities.Recipe
 import com.example.recipes.presentation.add_recipe.translateCategoryToRussian
 import com.example.recipes.ui.components.CategoryChip
+import com.example.recipes.ui.components.GlassState
 import com.example.recipes.ui.components.GlassSwitch
+import com.example.recipes.ui.components.GlassTint
 import com.example.recipes.ui.components.ScotchTape
 import com.example.recipes.ui.components.dashedBorder
 import com.example.recipes.ui.components.glass
+import com.example.recipes.ui.components.glassSource
+import com.example.recipes.ui.components.rememberGlassState
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -98,8 +102,6 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.getCategoryColor
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 
 enum class ShowcaseSection {
     RECENTLY_OPENED,
@@ -152,7 +154,7 @@ fun HomeScreen(
     var currentList by rememberSaveable { mutableStateOf(RecipeList.ADDED) }
     var currentShowcaseSection by rememberSaveable { mutableStateOf(ShowcaseSection.RECENTLY_OPENED) }
 
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val gridState = rememberLazyGridState()
     val recentlyOpenedListState = rememberLazyListState()
     val bookmarksListState = rememberLazyListState()
@@ -174,7 +176,7 @@ fun HomeScreen(
             FloatingActionButton(
                 onClick = onAddRecipeClick,
                 // Tinted so that the main action stays visible on the light page
-                modifier = Modifier.glass(hazeState, CircleShape, tint = Terracotta.copy(alpha = 0.75f)),
+                modifier = Modifier.glass(glassState, CircleShape, tint = GlassTint.ACCENT),
                 containerColor = Color.Transparent,
                 contentColor = Color.White,
                 shape = CircleShape,
@@ -199,7 +201,7 @@ fun HomeScreen(
                         coroutineScope.launch { gridState.scrollToItem(LIST_TITLE_INDEX) }
                     }
                 },
-                hazeState = hazeState,
+                glassState = glassState,
                 modifier = Modifier
                     .windowInsetsPadding(
                         WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -227,7 +229,7 @@ fun HomeScreen(
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
+                .glassSource(glassState)
                 .windowInsetsPadding(
                     WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                 ),
@@ -748,14 +750,14 @@ private fun RecipeGridCard(
                 .clickable(onClick = onRecipeClick)
                 .padding(8.dp)
         ) {
-            RecipePhoto(recipe = recipe, shape = PhotoCornerShape) { photoHazeState ->
+            RecipePhoto(recipe = recipe, shape = PhotoCornerShape) { photoGlassState ->
                 IconButton(
                     onClick = { onToggleFavorite(!recipe.isFavorite) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
                         .size(32.dp)
-                        .glass(photoHazeState, CircleShape)
+                        .glass(photoGlassState, CircleShape)
                 ) {
                     Icon(
                         imageVector = if (recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -845,9 +847,9 @@ private fun RecipeGridCard(
 private fun RecipePhoto(
     recipe: Recipe,
     shape: Shape,
-    overlay: @Composable BoxScope.(HazeState) -> Unit = {}
+    overlay: @Composable BoxScope.(GlassState) -> Unit = {}
 ) {
-    val photoHazeState = remember { HazeState() }
+    val photoGlassState = rememberGlassState()
 
     Box(
         modifier = Modifier
@@ -857,7 +859,7 @@ private fun RecipePhoto(
     ) {
         val photoModifier = Modifier
             .fillMaxSize()
-            .hazeSource(photoHazeState)
+            .glassSource(photoGlassState)
             .background(BakedMilk)
 
         if (!recipe.imgPath.isNullOrBlank()) {
@@ -885,12 +887,12 @@ private fun RecipePhoto(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(6.dp)
-                    .glass(photoHazeState, CategoryBadgeShape)
+                    .glass(photoGlassState, CategoryBadgeShape)
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
         }
 
-        overlay(photoHazeState)
+        overlay(photoGlassState)
     }
 }
 

@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.GlassSnackbarHost
+import com.example.recipes.ui.components.glassSource
+import com.example.recipes.ui.components.rememberGlassState
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -60,8 +62,6 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.Terracotta
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,7 +77,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val contentResolver = context.contentResolver
     val snackbarHostState = remember { SnackbarHostState() }
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
 
     LaunchedEffect(uiState.message) {
         val msg = uiState.message
@@ -108,7 +108,7 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
-        snackbarHost = { GlassSnackbarHost(snackbarHostState, hazeState) },
+        snackbarHost = { GlassSnackbarHost(snackbarHostState, glassState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -138,7 +138,7 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
+                .glassSource(glassState)
                 .padding(paddingValues),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.Terracotta
-import dev.chrisbanes.haze.HazeState
 
 /** Softer than the default 1500, so the thumb visibly slides. */
 private const val SLIDE_STIFFNESS = 600f
@@ -36,14 +35,14 @@ private const val SLIDE_STIFFNESS = 600f
 /**
  * Glass capsule with a thumb that slides to the selected option.
  *
- * @param hazeState State passed to `Modifier.hazeSource` on the content behind the switch.
+ * @param glassState State passed to `Modifier.glassSource` on the content behind the switch.
  */
 @Composable
 fun GlassSwitch(
     options: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    hazeState: HazeState,
+    glassState: GlassState,
     modifier: Modifier = Modifier
 ) {
     val thumbPosition by animateFloatAsState(
@@ -55,7 +54,7 @@ fun GlassSwitch(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glass(hazeState, CircleShape)
+            .glass(glassState, CircleShape)
             .padding(4.dp)
             .drawBehind {
                 val thumbWidth = size.width / options.size

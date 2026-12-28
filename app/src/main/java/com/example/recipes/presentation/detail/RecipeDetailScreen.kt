@@ -64,10 +64,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.presentation.home.formatCookingTime
+import com.example.recipes.ui.components.GlassState
 import com.example.recipes.ui.components.RecipeParamPill
 import com.example.recipes.ui.components.StickyNote
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.components.glass
+import com.example.recipes.ui.components.glassSource
+import com.example.recipes.ui.components.rememberGlassState
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -78,8 +81,6 @@ import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.TitleMedium
 import com.example.recipes.ui.theme.getCategoryColor
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 
 fun formatDifficulty(difficulty: String): String = when (difficulty.lowercase().trim()) {
     "easy", "легко", "простой" -> "Легко"
@@ -210,10 +211,10 @@ fun RecipeDetailScreen(
                         .fillMaxWidth()
                         .height(260.dp)
                 ) {
-                    val photoHazeState = remember { HazeState() }
+                    val photoGlassState = rememberGlassState()
                     val photoModifier = Modifier
                         .fillMaxSize()
-                        .hazeSource(photoHazeState)
+                        .glassSource(photoGlassState)
                         .clip(HeaderWavyShape)
 
                     if (!recipe.imgPath.isNullOrBlank()) {
@@ -255,14 +256,14 @@ fun RecipeDetailScreen(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         description = "Назад",
                         onClick = onNavigateBack,
-                        hazeState = photoHazeState,
+                        glassState = photoGlassState,
                         modifier = Modifier.align(Alignment.TopStart)
                     )
                     PhotoButton(
                         icon = Icons.Outlined.Edit,
                         description = "Редактировать рецепт",
                         onClick = onEditRecipe,
-                        hazeState = photoHazeState,
+                        glassState = photoGlassState,
                         modifier = Modifier.align(Alignment.TopEnd)
                     )
                 }
@@ -493,7 +494,7 @@ private fun PhotoButton(
     icon: ImageVector,
     description: String,
     onClick: () -> Unit,
-    hazeState: HazeState,
+    glassState: GlassState,
     modifier: Modifier = Modifier
 ) {
     IconButton(
@@ -501,7 +502,7 @@ private fun PhotoButton(
         modifier = modifier
             .statusBarsPadding()
             .padding(16.dp)
-            .glass(hazeState, CircleShape)
+            .glass(glassState, CircleShape)
             .size(42.dp)
     ) {
         Icon(imageVector = icon, contentDescription = description, tint = InkDark)
