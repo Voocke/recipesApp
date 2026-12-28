@@ -89,12 +89,14 @@ import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.components.glass
 import com.example.recipes.ui.components.glassSource
 import com.example.recipes.ui.components.rememberGlassState
+import com.example.recipes.ui.components.tablecloth
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.HeadlineLarge
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
+import com.example.recipes.ui.theme.LocalPaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.TitleMedium
 import com.example.recipes.ui.theme.accentColor
@@ -212,6 +214,7 @@ fun RecipeDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .tablecloth(LocalPaletteState.current.value)
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
@@ -247,6 +250,7 @@ fun RecipeDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .tablecloth(LocalPaletteState.current.value)
                     // No padding at the top: the photo goes under the transparent status bar
                     .padding(bottom = paddingValues.calculateBottomPadding())
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))

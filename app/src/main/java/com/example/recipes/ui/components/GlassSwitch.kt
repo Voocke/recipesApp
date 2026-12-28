@@ -38,7 +38,7 @@ private const val THUMB_ALPHA = 0.8f
 /**
  * Glass capsule with a thumb that slides to the selected option.
  *
- * @param glassState State passed to `Modifier.glassSource` on the content behind the switch.
+ * @param glassState State passed to [glassSource] on the content behind the switch.
  */
 @Composable
 fun GlassSwitch(

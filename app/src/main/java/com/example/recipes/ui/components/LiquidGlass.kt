@@ -39,10 +39,9 @@ private val RimWidth = 1.2.dp
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTint): Modifier {
+internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: Color): Modifier {
     val lensLayer = rememberGraphicsLayer()
     val lensShader = remember { RuntimeShader(LENS_SHADER) }
-    val tintColor = tint.color.copy(alpha = tint.liquidAlpha)
     var contentOffset by remember { mutableStateOf(Offset.Zero) }
 
     return this
@@ -54,7 +53,7 @@ internal fun Modifier.liquidGlass(state: GlassState, shape: Shape, tint: GlassTi
         }
         .clip(shape)
         .drawWithCache {
-            lensLayer.renderEffect = lensEffect(lensShader, shape, tintColor).asComposeRenderEffect()
+            lensLayer.renderEffect = lensEffect(lensShader, shape, tint).asComposeRenderEffect()
             onDrawBehind {
                 drawThroughLens(lensLayer, state.contentLayer, contentOffset)
             }

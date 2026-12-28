@@ -9,14 +9,17 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 
 private val CraftLightColorScheme = lightColorScheme(
-    primary = accentColor,
+    primary = Terracotta,
     onPrimary = Color.White,
     primaryContainer = BakedMilk,
     onPrimaryContainer = InkDark,
@@ -39,8 +42,8 @@ private val CraftLightColorScheme = lightColorScheme(
 )
 
 private val CraftDarkColorScheme = darkColorScheme(
-    primary = accentColor,
-    onPrimary = Color.White,
+    primary = Color(0xFFD97254),
+    onPrimary = Color(0xFF1E1715),
     primaryContainer = Color(0xFF4A2A20),
     onPrimaryContainer = Color(0xFFF9F6EE),
     secondary = Color(0xFF96B89A),
@@ -85,9 +88,12 @@ fun RecipesTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val paletteState = rememberSaveable { mutableStateOf(CraftPalette.IRIS) }
+    CompositionLocalProvider(LocalPaletteState provides paletteState) {
+        MaterialTheme(
+            colorScheme = colorScheme.copy(primary = accentColor, onPrimary = Color.White),
+            typography = Typography,
+            content = content
+        )
+    }
 }

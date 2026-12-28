@@ -24,7 +24,7 @@ private val SnackbarShape = RoundedCornerShape(20.dp)
 /**
  * Notifications on frosted glass.
  *
- * @param glassState State passed to `Modifier.glassSource` on the content behind the notification.
+ * @param glassState State passed to [glassSource] on the content behind the notification.
  */
 @Composable
 fun GlassSnackbarHost(
