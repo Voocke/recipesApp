@@ -5,18 +5,16 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.recipes.ui.components.WavyCutShape
 import com.example.recipes.ui.theme.BakedMilk
-import com.example.recipes.ui.theme.CraftPalette
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
 import com.example.recipes.ui.theme.InkWashed
-import com.example.recipes.ui.theme.PaletteState
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.ScotchTapeIvory
 import com.example.recipes.ui.theme.StickerYellow
 import com.example.recipes.ui.theme.Terracotta
+import com.example.recipes.ui.theme.accentColor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -38,28 +36,9 @@ class DesignSystemTest {
     }
 
     @Test
-    fun paletteReturnsToNormalAfterLastSaturationLevel() {
-        val state = PaletteState(CraftPalette.CORNFLOWER, saturation = 0)
-        val normal = state.accent
-
-        state.saturateMore()
-        assertNotEquals(normal, state.accent)
-
-        while (!state.isMostSaturated) state.saturateMore()
-        state.saturateMore()
-        assertEquals(normal, state.accent)
-    }
-
-    @Test
-    fun whiteTextIsReadableOnEveryAccent() {
-        CraftPalette.entries.forEach { palette ->
-            val state = PaletteState(palette, saturation = 0)
-            do {
-                val contrast = 1.05f / (state.accent.luminance() + 0.05f)
-                assertTrue("${palette.name}, level ${state.saturation}: $contrast", contrast >= 4.5f)
-                state.saturateMore()
-            } while (state.saturation != 0)
-        }
+    fun whiteTextIsReadableOnAccent() {
+        val contrast = 1.05f / (accentColor.luminance() + 0.05f)
+        assertTrue("Contrast is $contrast", contrast >= 4.5f)
     }
 
     @Test

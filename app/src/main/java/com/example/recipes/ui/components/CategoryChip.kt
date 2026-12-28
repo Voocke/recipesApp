@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -29,7 +28,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
 import com.example.recipes.ui.theme.InkDark
@@ -45,7 +43,7 @@ private val ChipTextStyle = TextStyle(
 )
 
 /**
- * Category filter chip styled for the craft notebook theme.
+ * Category filter chip styled for the craft notebook theme. The page shows through until it is selected.
  *
  * @param category Category name (e.g. "Dinner", "Soup", "Breakfast", "Dessert", "Lunch").
  * @param isSelected Whether this category is currently selected.
@@ -66,7 +64,7 @@ fun CategoryChip(
     val chipShape = CategoryChipShape
 
     val animatedBg by animateColorAsState(
-        targetValue = if (isSelected) selectedColor else BakedMilk,
+        targetValue = if (isSelected) selectedColor else selectedColor.copy(alpha = 0f),
         label = "chipBgColor"
     )
 
@@ -85,12 +83,9 @@ fun CategoryChip(
         )
     }
 
-    val shadowElevation = if (isSelected) 2.dp else 0.dp
-
     Box(
         modifier = modifier
             .width(width)
-            .shadow(elevation = shadowElevation, shape = chipShape)
             .clip(chipShape)
             .background(color = animatedBg, shape = chipShape)
             .then(borderModifier)
