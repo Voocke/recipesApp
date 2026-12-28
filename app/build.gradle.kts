@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.daggerhilt.navigation.compose)
     implementation(libs.androidx.room.ktx)
     implementation(libs.coil.compose)
+    implementation(libs.haze)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.profileinstaller)

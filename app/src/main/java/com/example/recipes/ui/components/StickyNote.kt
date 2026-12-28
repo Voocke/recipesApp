@@ -27,6 +27,7 @@ import com.example.recipes.ui.theme.StickerYellow
 
 /**
  * Craft sticky note tilted at -2.5° with a realistic 3D red pushpin with shadow at the top center.
+ * Takes the full width and is at least three lines high, so the pin always holds the paper.
  *
  * @param noteText The handwritten note message to display.
  * @param modifier Modifier for positioning and layout.
@@ -52,6 +53,7 @@ fun StickyNote(
         // Main sticky note paper sheet
         Box(
             modifier = Modifier
+                .fillMaxWidth()
                 .shadow(
                     elevation = 4.dp,
                     shape = RoundedCornerShape(3.dp),
@@ -69,7 +71,8 @@ fun StickyNote(
             Text(
                 text = noteText,
                 style = textStyle,
-                color = textColor
+                color = textColor,
+                minLines = 3
             )
         }
 

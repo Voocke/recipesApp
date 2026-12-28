@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -58,6 +56,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
@@ -68,6 +67,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.recipes.presentation.home.formatCookingTime
+import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.RecipeParamPill
 import com.example.recipes.ui.components.StickyNote
 import com.example.recipes.ui.components.WavyCutShape
@@ -81,6 +81,8 @@ import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.Terracotta
 import com.example.recipes.ui.theme.TitleMedium
 import com.example.recipes.ui.theme.getCategoryColor
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 fun formatDifficulty(difficulty: String): String = when (difficulty.lowercase().trim()) {
     "easy", "легко", "простой" -> "Легко"
@@ -120,6 +122,7 @@ fun RecipeDetailScreen(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val hazeState = remember { HazeState() }
     LaunchedEffect(viewModel) {
         viewModel.addedToShopping.collect {
             val result = snackbarHostState.showSnackbar(
@@ -136,7 +139,7 @@ fun RecipeDetailScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { GlassSnackbarHost(snackbarHostState, hazeState) },
         bottomBar = {
             if (details != null) {
                 Surface(
@@ -167,90 +170,32 @@ fun RecipeDetailScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceAround,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Edit button
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { onEditRecipe() }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = "Редактировать рецепт",
-                                    tint = Terracotta,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Изменить",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = Terracotta
-                                )
-                            }
-
-                            // Bookmark / Save button
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable { viewModel.toggleFavorite() }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = if (details.recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                                    contentDescription = if (details.recipe.isFavorite) "Сохранено в избранное" else "В избранное",
-                                    tint = Terracotta,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = if (details.recipe.isFavorite) "В избранном" else "В избранное",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = Terracotta
-                                )
-                            }
-
-                            // Share button
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable {
-                                        val shareText = viewModel.getShareText()
-                                        val sendIntent = Intent().apply {
-                                            action = Intent.ACTION_SEND
-                                            putExtra(Intent.EXTRA_TEXT, shareText)
-                                            type = "text/plain"
-                                        }
-                                        val shareIntent = Intent.createChooser(sendIntent, "Поделиться рецептом")
-                                        context.startActivity(shareIntent)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Share,
-                                    contentDescription = "Поделиться рецептом",
-                                    tint = Terracotta,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Поделиться",
-                                    fontFamily = HandwrittenFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = Terracotta
-                                )
-                            }
+                            RecipeAction(
+                                icon = Icons.Outlined.Edit,
+                                description = "Редактировать рецепт",
+                                onClick = onEditRecipe
+                            )
+                            RecipeAction(
+                                icon = if (details.recipe.isFavorite) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                                description = if (details.recipe.isFavorite) "Убрать из избранного" else "Добавить в избранное",
+                                onClick = viewModel::toggleFavorite
+                            )
+                            RecipeAction(
+                                icon = Icons.Outlined.Share,
+                                description = "Поделиться рецептом",
+                                onClick = {
+                                    val sendIntent = Intent(Intent.ACTION_SEND)
+                                        .setType("text/plain")
+                                        .putExtra(Intent.EXTRA_TEXT, viewModel.getShareText())
+                                    context.startActivity(
+                                        Intent.createChooser(sendIntent, "Поделиться рецептом")
+                                    )
+                                }
+                            )
                         }
                     }
                 }
@@ -274,6 +219,7 @@ fun RecipeDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .hazeSource(hazeState)
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
             ) {
@@ -580,5 +526,17 @@ fun RecipeDetailScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun RecipeAction(icon: ImageVector, description: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = Terracotta,
+            modifier = Modifier.size(30.dp)
+        )
     }
 }

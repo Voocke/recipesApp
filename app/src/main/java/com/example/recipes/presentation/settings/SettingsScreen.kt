@@ -31,7 +31,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -54,6 +53,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.recipes.ui.components.CraftBottomBar
 import com.example.recipes.ui.components.CraftNavItem
 import com.example.recipes.ui.components.DashedCard
+import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.theme.BakedMilk
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.HandwrittenFamily
@@ -62,6 +62,8 @@ import com.example.recipes.ui.theme.InkWashed
 import com.example.recipes.ui.theme.PaperCream
 import com.example.recipes.ui.theme.SageGreen
 import com.example.recipes.ui.theme.Terracotta
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -78,6 +80,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val contentResolver = context.contentResolver
     val snackbarHostState = remember { SnackbarHostState() }
+    val hazeState = remember { HazeState() }
 
     LaunchedEffect(uiState.message) {
         val msg = uiState.message
@@ -108,7 +111,7 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { GlassSnackbarHost(snackbarHostState, hazeState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -150,6 +153,7 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .hazeSource(hazeState)
                 .padding(paddingValues),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

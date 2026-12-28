@@ -30,7 +30,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import com.example.recipes.data.local.entities.ShoppingItem
 import com.example.recipes.domain.IngredientLine
 import com.example.recipes.ui.components.CraftBottomBar
 import com.example.recipes.ui.components.CraftNavItem
+import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.IngredientRow
 import com.example.recipes.ui.theme.DottedBorderColor
 import com.example.recipes.ui.theme.InkDark
@@ -66,6 +66,8 @@ import com.example.recipes.ui.theme.ScriptBody
 import com.example.recipes.ui.theme.ScriptLabel
 import com.example.recipes.ui.theme.ScriptTitle
 import com.example.recipes.ui.theme.Terracotta
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +83,7 @@ fun ShoppingListScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val hazeState = remember { HazeState() }
 
     fun removeWithUndo(items: List<ShoppingItem>, message: String) {
         viewModel.remove(items)
@@ -98,7 +101,7 @@ fun ShoppingListScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = PaperCream,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { GlassSnackbarHost(snackbarHostState, hazeState) },
         topBar = {
             TopAppBar(
                 title = { Text(text = "Покупки", style = ScriptTitle, color = InkDark) },
@@ -157,6 +160,7 @@ fun ShoppingListScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .hazeSource(hazeState)
                 .padding(paddingValues)
         ) {
             AddItemField(

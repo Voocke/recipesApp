@@ -14,6 +14,7 @@ ksp = "2.1.0-1.0.29"
 hilt = "2.55"
 hiltNavigationCompose = "1.2.0"
 coil = "2.7.0"
+haze = "1.5.4"
 navigationCompose = "2.8.7"
 coroutines = "1.8.1"
 profileinstaller = "1.4.1"
@@ -44,6 +45,7 @@ daggerhilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigati
 
 
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
