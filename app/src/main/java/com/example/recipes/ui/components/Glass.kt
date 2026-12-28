@@ -38,7 +38,7 @@ enum class GlassTint(val frostedAlpha: Float, val liquidAlpha: Float) {
     PAPER(frostedAlpha = 0.6f, liquidAlpha = 0.35f),
 
     /** For a white icon of the main action. */
-    ACCENT(frostedAlpha = 0.75f, liquidAlpha = 0.7f);
+    ACCENT(frostedAlpha = 0.7f, liquidAlpha = 0.6f);
 
     val color: Color
         @Composable

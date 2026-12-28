@@ -13,60 +13,46 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private const val SATURATION_LEVELS = 4
+private const val INITIAL_SATURATION = 2
+private const val STRIPE_ALPHA = 0.047f
 
 /**
- * Colors that change together across the app.
+ * Shades of cornflower blue to choose from.
  *
  * @param accent Buttons, tags, and highlights. White text on it has a contrast of at least 4.5:1.
- * @param vertical Vertical stripes of the tablecloth behind the content.
- * @param horizontal Horizontal stripes. The checks are darker where the stripes cross.
  */
-enum class CraftPalette(
-    val title: String,
-    val accent: Color,
-    val vertical: Color,
-    val horizontal: Color = vertical
-) {
-    TERRACOTTA("Терракота", accent = Terracotta, vertical = Color(0x0AB85032)),
-    CHERRY("Вишня", accent = Color(0xFF9D333D), vertical = Color(0x0A9D333D)),
-    SAGE("Шалфей", accent = Color(0xFF4C735E), vertical = Color(0x0C4C735E)),
-    CORNFLOWER("Василёк", accent = Color(0xFF437085), vertical = Color(0x0C437085)),
-    MUSTARD("Горчица", accent = Color(0xFF8D6813), vertical = Color(0x12C98A1B)),
-    LINEN("Лён", accent = Color(0xFF6B5B52), vertical = Color(0x0A6B5B52)),
-    GARDEN(
-        "Сад",
-        accent = Color(0xFF4C735E),
-        vertical = Color(0x0AB85032),
-        horizontal = Color(0x0E4C735E)
-    ),
-    SUMMER(
-        "Лето",
-        accent = Color(0xFF437085),
-        vertical = Color(0x12C98A1B),
-        horizontal = Color(0x0C437085)
-    )
+enum class CraftPalette(val title: String, val accent: Color) {
+    CORNFLOWER("Василёк", Color(0xFF437085)),
+    SKY("Небо", Color(0xFF3F7B99)),
+    SEA("Волна", Color(0xFF34747D)),
+    DENIM("Деним", Color(0xFF466C93)),
+    IRIS("Ирис", Color(0xFF566394)),
+    STORM("Гроза", Color(0xFF465E6F)),
+    DEEP("Глубина", Color(0xFF2F5A76)),
+    NIGHT("Ночь", Color(0xFF2F496A))
 }
 
 /** The chosen palette and how much its colors are intensified. */
 @Stable
-class PaletteState(palette: CraftPalette = CraftPalette.TERRACOTTA, saturation: Int = 0) {
+class PaletteState(palette: CraftPalette = CraftPalette.CORNFLOWER, saturation: Int = INITIAL_SATURATION) {
     var palette by mutableStateOf(palette)
     var saturation by mutableIntStateOf(saturation)
         private set
 
     val isMostSaturated: Boolean get() = saturation == SATURATION_LEVELS - 1
 
-    val accent: Color get() = palette.accent.saturated(saturation)
-    val verticalStripe: Color get() = stripe(palette.vertical)
-    val horizontalStripe: Color get() = stripe(palette.horizontal)
+    val accent: Color get() = accentOf(palette)
+
+    /** Stripes of the tablecloth behind the content. The checks are darker where the stripes cross. */
+    val stripe: Color get() = accent.copy(alpha = STRIPE_ALPHA * (1 + 0.5f * saturation))
+
+    /** Accent color that [palette] would have at the current saturation. */
+    fun accentOf(palette: CraftPalette): Color = palette.accent.saturated(saturation)
 
     /** Makes the colors a little more saturated. After the last level they become normal again. */
     fun saturateMore() {
         saturation = (saturation + 1) % SATURATION_LEVELS
     }
-
-    private fun stripe(color: Color): Color =
-        color.saturated(saturation).copy(alpha = color.alpha * (1 + 0.5f * saturation))
 
     companion object {
         val Saver = listSaver<PaletteState, Int>(

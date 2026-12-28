@@ -39,7 +39,7 @@ class DesignSystemTest {
 
     @Test
     fun paletteReturnsToNormalAfterLastSaturationLevel() {
-        val state = PaletteState(CraftPalette.SAGE)
+        val state = PaletteState(CraftPalette.CORNFLOWER, saturation = 0)
         val normal = state.accent
 
         state.saturateMore()
@@ -53,7 +53,7 @@ class DesignSystemTest {
     @Test
     fun whiteTextIsReadableOnEveryAccent() {
         CraftPalette.entries.forEach { palette ->
-            val state = PaletteState(palette)
+            val state = PaletteState(palette, saturation = 0)
             do {
                 val contrast = 1.05f / (state.accent.luminance() + 0.05f)
                 assertTrue("${palette.name}, level ${state.saturation}: $contrast", contrast >= 4.5f)

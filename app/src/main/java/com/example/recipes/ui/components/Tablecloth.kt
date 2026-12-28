@@ -9,17 +9,18 @@ import com.example.recipes.ui.theme.PaletteState
 
 private val StripeWidth = 24.dp
 
-/** Draws a faint checkered tablecloth in the colors of the palette behind the content. */
+/** Draws a faint checkered tablecloth in the color of the palette behind the content. */
 fun Modifier.tablecloth(palette: PaletteState): Modifier = drawBehind {
-    val stripe = StripeWidth.toPx()
+    val color = palette.stripe
+    val width = StripeWidth.toPx()
     var x = 0f
     while (x < size.width) {
-        drawRect(palette.verticalStripe, topLeft = Offset(x, 0f), size = Size(stripe, size.height))
-        x += stripe * 2
+        drawRect(color, topLeft = Offset(x, 0f), size = Size(width, size.height))
+        x += width * 2
     }
     var y = 0f
     while (y < size.height) {
-        drawRect(palette.horizontalStripe, topLeft = Offset(0f, y), size = Size(size.width, stripe))
-        y += stripe * 2
+        drawRect(color, topLeft = Offset(0f, y), size = Size(size.width, width))
+        y += width * 2
     }
 }
