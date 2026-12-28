@@ -42,6 +42,7 @@ import java.util.Locale
 @Composable
 fun SyncCard(
     state: SyncState,
+    isSigningIn: Boolean,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     onSync: () -> Unit,
@@ -58,7 +59,7 @@ fun SyncCard(
                     .background(accentColor.copy(alpha = 0.15f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                if (state.isRunning) {
+                if (state.isRunning || isSigningIn) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         color = accentColor,

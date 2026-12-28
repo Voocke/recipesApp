@@ -1,7 +1,6 @@
 package com.example.recipes.presentation.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.recipes.presentation.sign_in.GoogleWindowHost
+import com.example.recipes.presentation.sign_in.SignInViewModel
 import com.example.recipes.ui.components.DashedCard
 import com.example.recipes.ui.components.GlassSnackbarHost
 import com.example.recipes.ui.components.tablecloth
@@ -70,11 +71,12 @@ import java.util.Locale
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
+    signInViewModel: SignInViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val syncState by viewModel.syncState.collectAsState()
-    val signInWindow by viewModel.signInWindow.collectAsState()
+    val signInState by signInViewModel.state.collectAsState()
     val context = LocalContext.current
     val contentResolver = context.contentResolver
     val snackbarHostState = remember { SnackbarHostState() }
@@ -88,14 +90,11 @@ fun SettingsScreen(
         }
     }
 
-    val signInLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartIntentSenderForResult(),
-        onResult = viewModel::onSignInWindowClosed
-    )
-    LaunchedEffect(signInWindow) {
-        signInWindow?.let { window ->
-            viewModel.onSignInWindowShown()
-            signInLauncher.launch(IntentSenderRequest.Builder(window.intentSender).build())
+    GoogleWindowHost(signInViewModel)
+    LaunchedEffect(signInState.error) {
+        signInState.error?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            signInViewModel.clearError()
         }
     }
 
@@ -304,7 +303,8 @@ fun SettingsScreen(
             item {
                 SyncCard(
                     state = syncState,
-                    onSignIn = viewModel::signIn,
+                    isSigningIn = signInState.isRunning,
+                    onSignIn = signInViewModel::signIn,
                     onSignOut = viewModel::signOut,
                     onSync = viewModel::syncNow
                 )
